@@ -104,7 +104,7 @@ export const DIALECTS = {
     ["First 3 rows", "LIMIT 3", "LIMIT 3", "LIMIT 3", "SELECT TOP 3"],
     ["Glue text", "a || b", "a || b", "CONCAT(a, b)", "CONCAT(a, b)"],
     ["Month of a date", "strftime('%Y-%m', d)", "to_char(d, 'YYYY-MM')", "DATE_FORMAT(d, '%Y-%m')", "FORMAT(d, 'yyyy-MM')"],
-    ["Number ids by itself", "INTEGER PRIMARY KEY", "GENERATED ALWAYS AS IDENTITY", "AUTO_INCREMENT", "IDENTITY(1, 1)"],
+    ["Number new rows for you", "INTEGER PRIMARY KEY", "GENERATED ALWAYS AS IDENTITY", "AUTO_INCREMENT", "IDENTITY(1, 1)"],
     ["Add or update", "ON CONFLICT … DO UPDATE", "ON CONFLICT … DO UPDATE", "ON DUPLICATE KEY UPDATE", "MERGE"],
     ["See the plan", "EXPLAIN QUERY PLAN", "EXPLAIN", "EXPLAIN", "SET SHOWPLAN_ALL ON"],
   ],

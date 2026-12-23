@@ -235,7 +235,7 @@ footer { padding: 48px max(20px, calc(50vw - 540px)) 40px; color: var(--soft); f
 .wide-table table { border-collapse: collapse; min-width: 100%; }
 .wide-table th, .wide-table td { padding: 10px 14px; height: auto; position: static; box-shadow: none; border-bottom: 1px solid var(--line); text-align: left; }
 .wide-table thead th { border-bottom: 3px solid var(--ink); }
-.wide-table code { white-space: nowrap; }
+.wide-table code { overflow-wrap: normal; }
 .playground { max-width: 860px; }
 .playground .result { margin: 22px 0; }
 
