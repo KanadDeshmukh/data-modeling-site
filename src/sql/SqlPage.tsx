@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bean } from "../components/Bean";
 import { Rich } from "../components/Rich";
 import { Finished, LessonHeader, type StepView } from "../components/Shell";
@@ -42,6 +42,8 @@ export function SqlPage({ lesson }: { lesson: SqlLesson }) {
   const steps = ["learn", ...lesson.tasks.map((_, i) => `task-${i}`), "done"];
   const { p, change, next, back, restart, index, count } = useLesson<string, typeof START>(lesson.id, steps, START);
   const [result, setResult] = useState<{ step: string; title: string; verdict: Verdict; peek: boolean } | null>(null);
+  const [goal, setGoal] = useState<{ step: string; table: Table } | null>(null);
+  const results = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
   const [helped, setHelped] = useState<{ step: string; answer: boolean } | null>(null);
 
@@ -54,6 +56,11 @@ export function SqlPage({ lesson }: { lesson: SqlLesson }) {
   const solved = p.solved.includes(step);
   const verdict = shown && !shown.peek ? shown.verdict : null;
 
+  // On a phone the answer can land below the screen, so bring it into view.
+  useEffect(() => {
+    if (shown) results.current?.scrollIntoView({ block: "nearest" });
+  }, [shown]);
+
   async function run() {
     if (busy || !code.trim()) return;
     setBusy(true);
@@ -64,12 +71,21 @@ export function SqlPage({ lesson }: { lesson: SqlLesson }) {
   }
 
   /** Look at something without touching the learner's own SQL. */
-  async function peek(title: string, sql: string, task?: Task) {
+  async function peek(title: string, sql: string) {
     if (busy) return;
     setBusy(true);
-    const verdict = await runSql(sql, task);
+    const verdict = await runSql(sql);
     setBusy(false);
     setResult({ step, title, verdict: { table: verdict.table, error: verdict.error }, peek: true });
+  }
+
+  /** Show the rows a task is asking for, next to the learner's own result. */
+  async function showGoal(task: Task) {
+    if (busy) return;
+    setBusy(true);
+    const { table } = await runSql(task.answer, task);
+    setBusy(false);
+    if (table) setGoal({ step, table });
   }
 
   function view(): StepView {
@@ -78,13 +94,13 @@ export function SqlPage({ lesson }: { lesson: SqlLesson }) {
         mood: "happy",
         title: lesson.title,
         body: lesson.idea.map((text) => <p key={text}><Rich>{text}</Rich></p>),
-        action: <button className="go" onClick={next}>Try it yourself</button>,
+        action: <button className={verdict ? "go" : "quiet"} onClick={next}>{verdict ? "Now your turn" : "Skip to the tasks"}</button>,
       };
     }
     if (task) {
       return {
         mood: verdict?.ok ? "proud" : verdict ? "worried" : "happy",
-        title: solved ? "You did it!" : `Your turn, ${index} of ${lesson.tasks.length}`,
+        title: solved ? "You did it!" : verdict ? "Not yet, keep going" : `Your turn, ${index} of ${lesson.tasks.length}`,
         body: (
           <>
             <p><Rich>{task.ask}</Rich></p>
@@ -167,7 +183,7 @@ export function SqlPage({ lesson }: { lesson: SqlLesson }) {
             <div className="actions">
               <button className="go" onClick={run} disabled={busy || !code.trim()}>{busy ? "Running…" : "Run"}</button>
               {task && (
-                <button className="quiet" onClick={() => peek("what I'm looking for", task.answer, task)} disabled={busy}>
+                <button className="quiet" onClick={() => showGoal(task)} disabled={busy}>
                   Show the result I need
                 </button>
               )}
@@ -177,13 +193,18 @@ export function SqlPage({ lesson }: { lesson: SqlLesson }) {
             </div>
           </div>
 
-          <div className="result" aria-live="polite">
+          <div className="result" aria-live="polite" ref={results}>
             {verdict?.ok && <p className="hand">That's right!</p>}
             {verdict?.ok && <button className="go small-only" onClick={next}>Next</button>}
             {verdict?.say && <p className="hand">{verdict.say}</p>}
             {shown?.verdict.error && <p className="problem"><b>That didn't run.</b> {shown.verdict.error}</p>}
             {step === "learn" && verdict?.table && <p className="hand"><Rich>{lesson.notice}</Rich></p>}
-            {shown?.verdict.table && <TableCard {...toCard(shown.title, shown.verdict.table)} />}
+            {(shown?.verdict.table || goal?.step === step) && (
+              <div className="cards">
+                {shown?.verdict.table && <TableCard {...toCard(shown.title, shown.verdict.table)} />}
+                {goal?.step === step && <TableCard {...toCard("the result you need", goal.table)} />}
+              </div>
+            )}
             {verdict && !verdict.table && !verdict.error && !task && <p className="hand">That worked. It didn't return any rows.</p>}
           </div>
 

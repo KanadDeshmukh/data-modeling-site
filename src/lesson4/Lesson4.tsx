@@ -56,7 +56,7 @@ export function Lesson4() {
     p.step === "place"
       ? p.place
         ? RESULTS[p.place]
-        : RESULTS.orders.map((c) => ({ ...c, ok: false, detail: "Pick a place first." }))
+        : RESULTS.orders.map((c) => ({ ...c, ok: false, waiting: true, detail: "" }))
       : undefined;
   const solved = p.place === "orders";
 

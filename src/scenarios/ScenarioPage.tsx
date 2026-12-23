@@ -26,8 +26,8 @@ export function ScenarioPage({ lesson }: { lesson: Scenario }) {
   }
 
   const checks = decision?.tests.map((title, i): Check => {
-    const [ok, detail] = picked?.results[i] ?? [false, "Pick an idea first."];
-    return { id: String(i), ok, title, detail };
+    const [ok, detail] = picked?.results[i] ?? [false, ""];
+    return { id: String(i), ok, waiting: !picked, title, detail };
   });
 
   function view(): StepView {

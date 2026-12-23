@@ -3,7 +3,7 @@ import { findLesson, nextLesson, stageOf } from "../course";
 import { Bean, type Mood } from "./Bean";
 import { Canvas, type CanvasLink, type CanvasTable } from "./Canvas";
 
-export type Check = { id: string; ok: boolean; title: string; detail: string };
+export type Check = { id: string; ok: boolean; title: string; detail: string; /** Nothing to test yet. */ waiting?: boolean };
 export type StepView = { mood: Mood; title: string; body: ReactNode; action: ReactNode };
 
 type Props = {
@@ -65,13 +65,13 @@ export function Shell({ lesson, index, count, now, message, onBack, canvas, tabl
 
         {checks && (
           <section className="checks" aria-label="Testing your design">
-            <h2>Testing your design</h2>
+            <h2>{checks[0].waiting ? "What your design must handle" : "Testing your design"}</h2>
             <ul aria-live="polite">
               {checks.map((c) => (
-                <li key={c.id} className={c.ok ? "ok" : ""}>
-                  <svg viewBox="0 0 24 24" role="img" aria-label={c.ok ? "Works" : "Problem"}>
+                <li key={c.id} className={c.waiting ? "waiting" : c.ok ? "ok" : ""}>
+                  <svg viewBox="0 0 24 24" role="img" aria-label={c.waiting ? "Not tested yet" : c.ok ? "Works" : "Problem"}>
                     <circle cx="12" cy="12" r="10.5" />
-                    <path d={c.ok ? "M7 12.5l3.5 3.5L17 8.5" : "M8.5 8.5l7 7M15.5 8.5l-7 7"} />
+                    {!c.waiting && <path d={c.ok ? "M7 12.5l3.5 3.5L17 8.5" : "M8.5 8.5l7 7M15.5 8.5l-7 7"} />}
                   </svg>
                   <span>
                     <b>{c.title}</b>

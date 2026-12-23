@@ -50,7 +50,7 @@ export function Lesson6() {
     p.step === "fix"
       ? p.fix
         ? RESULTS[p.fix]
-        : TITLES.map((title, i) => ({ id: String(i), ok: false, title, detail: "Pick a fix first." }))
+        : TITLES.map((title, i) => ({ id: String(i), ok: false, waiting: true, title, detail: "" }))
       : undefined;
   const solved = p.fix === "copy";
   const card = COPIES[p.sorted];

@@ -23,15 +23,26 @@ export function Home() {
 
   return (
     <div className="page">
-      <section className="hero">
+      <section className={returning ? "hero compact" : "hero"}>
         <div>
-          <h1>Fix messy tables. Learn data modeling and SQL.</h1>
-          <p>
-            Data modeling is deciding which tables you need, what goes in each one, and how they link. Bean's coffee shop
-            could really use your help.
-          </p>
+          {returning && upNext ? (
+            <>
+              <h1>Welcome back!</h1>
+              <p>
+                Next is <b>{upNext.label}: {upNext.title}</b>. {upNext.about}
+              </p>
+            </>
+          ) : (
+            <>
+              <h1>Fix messy tables. Learn data modeling and SQL.</h1>
+              <p>
+                Data modeling is deciding which tables you need, what goes in each one, and how they link. Bean's coffee
+                shop could really use your help.
+              </p>
+            </>
+          )}
           <a className="go" href={`#${upNext?.id ?? "lesson-1"}`}>
-            {!upNext ? "Play it all again" : returning ? `Carry on: ${upNext.title}` : "Start lesson 1"}
+            {!upNext ? "Play it all again" : returning ? "Carry on" : "Start lesson 1"}
           </a>
           <p className="small">
             {returning ? (
@@ -81,13 +92,13 @@ export function Home() {
                   <ol className="lessons">
                     {stage.lessons.map((l) => (
                       <li key={l.id}>
-                        <a href={`#${l.id}`}>
+                        <a href={`#${l.id}`} className={l === upNext ? "up-next" : ""}>
                           <span className={isDone(l) ? "number on" : "number"}>{l.id.split("-")[1].toUpperCase()}</span>
                           <span>
                             <b>{l.title}</b>
                             {l.about}
                           </span>
-                          {(isDone(l) || isStarted(l)) && <span className="hand">{isDone(l) ? "done!" : "started"}</span>}
+                          {(l === upNext || isStarted(l)) && <span className="hand">{l === upNext ? "up next" : "started"}</span>}
                         </a>
                       </li>
                     ))}

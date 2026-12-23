@@ -63,7 +63,7 @@ export function Lesson5() {
     p.step === "design"
       ? p.design
         ? RESULTS[p.design]
-        : TITLES.map((title, i) => ({ id: String(i), ok: false, title, detail: "Pick an idea first." }))
+        : TITLES.map((title, i) => ({ id: String(i), ok: false, waiting: true, title, detail: "" }))
       : undefined;
   const solved = p.design === "middle";
   const building = p.step === "build" || p.step === "done";

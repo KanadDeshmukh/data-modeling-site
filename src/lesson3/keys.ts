@@ -17,7 +17,7 @@ const allDifferent = (people: Person[], key: Key) => new Set(people.map((p) => k
 
 export function checkKey(key: Key | null): Check[] {
   const titles = ["Two people have the same name", "Priya gets a new phone number", "Mei's brother shares her phone"];
-  if (!key) return titles.map((title, i) => ({ id: String(i), ok: false, title, detail: "Pick something first." }));
+  if (!key) return titles.map((title, i) => ({ id: String(i), ok: false, waiting: true, title, detail: "" }));
 
   const sameName = allDifferent(PEOPLE, key);
 
