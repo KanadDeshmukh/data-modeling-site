@@ -31,3 +31,7 @@ Then open the address it prints. The page updates by itself when you save a file
 - `npm test` runs the checks on the lesson's rules.
 - `npm run build` makes the finished website in `dist/`.
 - `npm run build:single` packs the site into one HTML file for sharing a preview.
+
+## Putting it online
+
+GitHub tests and builds every change to `main`. Once the repository is public and Pages is set to "GitHub Actions" (Settings, then Pages), each change also goes online by itself.
