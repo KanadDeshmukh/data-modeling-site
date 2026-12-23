@@ -196,6 +196,18 @@ footer { padding: 48px max(20px, calc(50vw - 540px)) 40px; color: var(--soft); f
 .stages .lessons a { padding-inline: 18px; }
 .stages .lessons li:last-child a { border-bottom: 0; }
 
+/* Short pages: practice, progress and progress links */
+.small-page { padding: 40px max(20px, calc(50vw - 320px)) 60px; display: grid; gap: 18px; align-content: start; justify-items: start; }
+.small-page > * { max-width: 100%; }
+.small-page h1 { font-size: clamp(30px, 5vw, 42px); line-height: 1.1; margin: 0; }
+.small-page h2 { font-size: 24px; font-weight: 600; margin-top: 18px; }
+.small-page .row, .small-page .choices { width: 100%; }
+.small-page .message:empty { display: none; }
+.small-page .count { text-align: left; color: var(--soft); }
+.meaning { font-size: 22px; line-height: 1.4; }
+.qr { width: 230px; border: 3px solid var(--ink); border-radius: var(--wobbly); overflow: hidden; background: #fff; }
+.qr svg { display: block; width: 100%; height: auto; }
+
 /* React Flow */
 .react-flow { --xy-background-color: var(--desk); --xy-background-pattern-dots-color-default: var(--line); --xy-edge-stroke: var(--ink); --xy-edge-stroke-width: 3; }
 .arrow .tip { fill: var(--ink); }

@@ -34,10 +34,10 @@ export function ScenarioPage({ lesson }: { lesson: Scenario }) {
     if (decision) {
       return {
         mood: solved ? "proud" : picked ? "worried" : "happy",
-        title: solved ? "That holds up!" : decision.title,
+        title: solved ? "That holds up!" : picked ? "Hmm, not quite" : decision.title,
         body: (
           <>
-            <p>{solved ? decision.why : decision.ask}</p>
+            <p>{solved ? decision.why : picked ? `Look at what goes wrong in the tests. ${decision.ask}` : decision.ask}</p>
             <Choices
               options={decision.options.map((o, i) => ({ id: String(i), text: o.text }))}
               picked={picked ? String(p.picks[round]) : null}
@@ -83,6 +83,12 @@ export function ScenarioPage({ lesson }: { lesson: Scenario }) {
             <mark>{lesson.word.word}</mark> {lesson.word.meaning}
           </p>
           <p>{lesson.end}</p>
+          {lesson.sql && (
+            <details>
+              <summary>See it in SQL</summary>
+              <pre>{lesson.sql}</pre>
+            </details>
+          )}
         </>
       ),
       action: <Finished lesson={id} onRestart={restart} />,

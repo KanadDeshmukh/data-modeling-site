@@ -26,6 +26,25 @@ export function finishedLessons(): string[] {
   return [...finished];
 }
 
+/** The lesson the learner opened last, so they can carry on from there. */
+export const lastLesson = () => read<string>("last");
+export const setLastLesson = (id: string) => write("last", id);
+
+/** Add finished lessons from another device. Nothing already here is lost. */
+export function addProgress(finished: string[], last: string | null) {
+  write("finished", [...new Set([...finishedLessons(), ...finished])]);
+  if (last) setLastLesson(last);
+}
+
+/** Forget everything this site has saved in this browser. */
+export function forgetEverything() {
+  try {
+    for (const key of Object.keys(localStorage)) if (key.startsWith("data-modeling:")) localStorage.removeItem(key);
+  } catch {
+    /* there was nothing we could reach */
+  }
+}
+
 export function markFinished(lesson: string) {
   write("finished", [...new Set([...finishedLessons(), lesson])]);
 }

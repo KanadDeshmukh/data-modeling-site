@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { markFinished, read, write } from "./storage";
+import { markFinished, read, setLastLesson, write } from "./storage";
 
 /**
  * Keeps track of where the learner is in a lesson and what they have done.
@@ -19,6 +19,8 @@ export function useLesson<S extends string, D extends object>(id: string, steps:
     write(id, p);
     if (p.step === "done") markFinished(id);
   }, [id, p]);
+
+  useEffect(() => setLastLesson(id), [id]);
 
   const index = steps.indexOf(p.step);
   const change = (next: Partial<Progress>) => setP((old) => ({ ...old, ...next }));

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Bean } from "../components/Bean";
-import { ALL_LESSONS, COURSE, findLesson, stageOf, WORDS } from "../course";
-import { finishedLessons } from "../storage";
+import { ALL_LESSONS, COURSE, findLesson, nextLesson, stageOf, WORDS } from "../course";
+import { finishedLessons, lastLesson, read } from "../storage";
+import { wordsMet } from "./Practice";
 
 const FILTERS = { all: "Everything", design: "Only design", sql: "Only SQL" };
 type Filter = keyof typeof FILTERS;
@@ -11,7 +12,13 @@ export function Home() {
   const finished = finishedLessons();
   const isDone = (l: { id: string }) => finished.includes(l.id);
   const done = ALL_LESSONS.filter(isDone).length;
-  const upNext = ALL_LESSONS.find((l) => !isDone(l));
+  const isStarted = (l: { id: string }) => !isDone(l) && !["story", "learn", undefined].includes(read<{ step?: string }>(l.id)?.step);
+
+  // Carry on from the lesson they opened last, then the one after it, then the first one left.
+  const last = ALL_LESSONS.find((l) => l.id === lastLesson());
+  const after = last && nextLesson(last.id);
+  const upNext = [last, after].find((l) => l && !isDone(l)) ?? ALL_LESSONS.find((l) => !isDone(l));
+  const returning = done > 0 || !!last;
   const stageNow = upNext && stageOf(upNext.id);
 
   return (
@@ -24,9 +31,15 @@ export function Home() {
             could really use your help.
           </p>
           <a className="go" href={`#${upNext?.id ?? "lesson-1"}`}>
-            {!upNext ? "Play it all again" : done ? `Carry on with ${upNext.label}` : "Start lesson 1"}
+            {!upNext ? "Play it all again" : returning ? `Carry on: ${upNext.title}` : "Start lesson 1"}
           </a>
-          <p className="small">Free. No sign-up, and nothing to install.</p>
+          <p className="small">
+            {returning ? (
+              <>Your place is saved in this browser. <a href="#progress">Take it to another device</a></>
+            ) : (
+              "Free. No sign-up, and nothing to install. Your place is saved as you go."
+            )}
+          </p>
         </div>
         <Bean mood="happy" />
       </section>
@@ -37,6 +50,11 @@ export function Home() {
           {done ? `You've finished ${done} of ${ALL_LESSONS.length} lessons. ` : `${ALL_LESSONS.length} short lessons, easy ones first. `}
           I suggest this order, but you can start anywhere.
         </p>
+        {wordsMet().length > 0 && (
+          <p className="lead">
+            Got two minutes? <a href="#practice">Practice words you've learned</a>
+          </p>
+        )}
         <div className="chips" role="group" aria-label="Which lessons to show">
           {(Object.keys(FILTERS) as Filter[]).map((f) => (
             <button key={f} aria-pressed={f === filter} onClick={() => setFilter(f)}>{FILTERS[f]}</button>
@@ -64,12 +82,12 @@ export function Home() {
                     {stage.lessons.map((l) => (
                       <li key={l.id}>
                         <a href={`#${l.id}`}>
-                          <span className={isDone(l) ? "number on" : "number"}>{l.id.split("-")[1]}</span>
+                          <span className={isDone(l) ? "number on" : "number"}>{l.id.split("-")[1].toUpperCase()}</span>
                           <span>
                             <b>{l.title}</b>
                             {l.about}
                           </span>
-                          {isDone(l) && <span className="hand">done!</span>}
+                          {(isDone(l) || isStarted(l)) && <span className="hand">{isDone(l) ? "done!" : "started"}</span>}
                         </a>
                       </li>
                     ))}
@@ -95,8 +113,10 @@ export function Home() {
         </dl>
       </section>
       <footer>
-        Every person, order and phone number here is made up. Your progress and your SQL stay in this browser. The SQL
-        lessons use SQLite, and other databases differ in small ways.
+        Every person, order and phone number here is made up. <a href="#progress">Your progress</a> and your SQL stay in this
+        browser. The SQL lessons use SQLite, and other databases differ in small ways. Found a mistake, or got stuck?{" "}
+        <a href="https://github.com/KanadDeshmukh/data-modeling-site/issues/new">Tell us on GitHub</a> (needs a GitHub
+        account).
       </footer>
     </div>
   );

@@ -6,7 +6,10 @@ import { Lesson4 } from "./lesson4/Lesson4";
 import { Lesson5 } from "./lesson5/Lesson5";
 import { Lesson6 } from "./lesson6/Lesson6";
 import { Lesson7 } from "./lesson7/Lesson7";
+import { ContinuePage } from "./pages/ContinuePage";
 import { Home } from "./pages/Home";
+import { Practice } from "./pages/Practice";
+import { ProgressPage } from "./pages/ProgressPage";
 import { ScenarioPage } from "./scenarios/ScenarioPage";
 import { SCENARIOS } from "./scenarios/lessons";
 import { SqlPage } from "./sql/SqlPage";
@@ -16,6 +19,9 @@ const HANDMADE = [Lesson1, Lesson2, Lesson3, Lesson4, Lesson5, Lesson6, Lesson7]
 
 /** The part of the address after "#" decides what to show, for example #lesson-3 or #sql-11. */
 function pageFor(id: string) {
+  if (id === "practice") return <Practice />;
+  if (id === "progress") return <ProgressPage />;
+  if (id.startsWith("continue=")) return <ContinuePage code={id.slice("continue=".length)} />;
   const sql = SQL_LESSONS.find((l) => l.id === id);
   if (sql) return <SqlPage lesson={sql} />;
   const scenario = SCENARIOS.find((s) => `lesson-${s.id}` === id);

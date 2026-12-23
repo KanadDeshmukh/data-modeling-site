@@ -1,6 +1,6 @@
 # Data modeling site
 
-A free website that teaches data modeling and SQL, from beginner to professional. There are 53 lessons: 26 about design and 27 about SQL.
+A free website that teaches data modeling and SQL, from beginner to professional. There are 57 lessons: 26 about design and 31 about SQL.
 
 ## Run it on your computer
 
@@ -27,7 +27,8 @@ Then open the address it prints. The page updates by itself when you save a file
 | Files ending in `.test.ts` | Checks that every lesson can be solved and has the right answers. |
 | `src/pages/Home.tsx` | The home page. |
 | `src/components/` | Pieces the lessons share: Bean, a table card, the canvas, the page frame. |
-| `src/storage.ts` | Remembers progress in the learner's browser. |
+| `src/storage.ts`, `src/progressLink.ts` | Remembers progress in the learner's browser, and packs it into a link for another device. |
+| `src/pages/Practice.tsx` | Five quick questions about words the learner has met. |
 | `src/styles.css` | Colors, fonts and layout. |
 
 ## How the SQL lessons work

@@ -38,7 +38,7 @@ const sqlStage = (index: number, why: string): Stage => {
     title,
     about,
     why,
-    lessons: lessons.map((l) => ({ id: l.id, label: `SQL lesson ${l.id.slice(4)}`, title: l.title, about: l.about })),
+    lessons: lessons.map((l) => ({ id: l.id, label: l.id.startsWith("sql-p") ? `SQL practice ${l.id.slice(5)}` : `SQL lesson ${l.id.slice(4)}`, title: l.title, about: l.about })),
   };
 };
 

@@ -5,7 +5,7 @@ import { Finished, LessonHeader, type StepView } from "../components/Shell";
 import { TableCard, type TableView } from "../components/TableCard";
 import { useLesson } from "../useLesson";
 import { runSql } from "./client";
-import type { Table, Verdict } from "./engine";
+import type { Table, Task, Verdict } from "./engine";
 import { JoinPicture } from "./JoinPicture";
 import type { SqlLesson } from "./lessons";
 import { OrderPicture } from "./OrderPicture";
@@ -63,12 +63,13 @@ export function SqlPage({ lesson }: { lesson: SqlLesson }) {
     if (verdict.ok && !p.solved.includes(step)) change({ solved: [...p.solved, step] });
   }
 
-  async function peek(table: string) {
+  /** Look at something without touching the learner's own SQL. */
+  async function peek(title: string, sql: string, task?: Task) {
     if (busy) return;
     setBusy(true);
-    const verdict = await runSql(`SELECT * FROM ${table}`);
+    const verdict = await runSql(sql, task);
     setBusy(false);
-    setResult({ step, title: table, verdict, peek: true });
+    setResult({ step, title, verdict: { table: verdict.table, error: verdict.error }, peek: true });
   }
 
   function view(): StepView {
@@ -165,6 +166,11 @@ export function SqlPage({ lesson }: { lesson: SqlLesson }) {
             />
             <div className="actions">
               <button className="go" onClick={run} disabled={busy || !code.trim()}>{busy ? "Running…" : "Run"}</button>
+              {task && (
+                <button className="quiet" onClick={() => peek("what I'm looking for", task.answer, task)} disabled={busy}>
+                  Show the result I need
+                </button>
+              )}
               {step !== "done" && p.code[step] !== undefined && (
                 <button className="back" onClick={() => setCode(task ? task.start ?? "" : lesson.example)}>Reset</button>
               )}
@@ -186,7 +192,7 @@ export function SqlPage({ lesson }: { lesson: SqlLesson }) {
             <ul>
               {Object.entries(TABLES).map(([name, columns]) => (
                 <li key={name}>
-                  <button onClick={() => peek(name)} disabled={busy} aria-label={`Look inside ${name}`}>{name}</button>
+                  <button onClick={() => peek(name, `SELECT * FROM ${name}`)} disabled={busy} aria-label={`Look inside ${name}`}>{name}</button>
                   <span>{columns.join(", ")}</span>
                 </li>
               ))}

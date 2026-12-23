@@ -123,6 +123,22 @@ export const SQL_LEVELS: SqlLevel[] = [
         ],
         word: { word: "NULL", meaning: "A missing or unknown value. Nothing is equal to it, so you check for it with IS NULL." },
       },
+      {
+        id: "sql-p1",
+        title: "Mix it up",
+        about: "Three questions that use everything so far.",
+        idea: [
+          "Nothing new here. This time I won't tell you which part of SQL to use, and choosing is half the skill.",
+          "If you're stuck, say the question out loud: **which columns, from where, which rows, in what order?**",
+        ],
+        example: "SELECT * FROM drinks;",
+        notice: "Look at the data before you write. It's a good habit.",
+        tasks: [
+          { ask: "Show the name, kind and price of every drink that isn't a coffee, cheapest first. If prices tie, sort by name.", answer: "SELECT name, kind, price FROM drinks WHERE kind <> 'coffee' ORDER BY price, name", hint: "`WHERE kind <> 'coffee'`, then sort by two columns.", ordered: true },
+          { ask: "Show the name and joined date of the 3 newest customers, newest first.", answer: "SELECT name, joined FROM customers ORDER BY joined DESC LIMIT 3", hint: "Sort by joined, largest first, and stop after 3.", ordered: true },
+          { ask: "Show the name and city of customers who have a phone and don't live in Riverside.", answer: "SELECT name, city FROM customers WHERE phone IS NOT NULL AND city <> 'Riverside'", hint: "Two rules with AND. Remember how to ask about NULL." },
+        ],
+      },
     ],
   },
   {
@@ -192,6 +208,22 @@ export const SQL_LEVELS: SqlLevel[] = [
         tasks: [
           { ask: "Show each customer's name and the word 'yes' if they have a phone, or 'no' if they don't.", answer: "SELECT name, CASE WHEN phone IS NULL THEN 'no' ELSE 'yes' END AS has_phone FROM customers", hint: "`CASE WHEN phone IS NULL THEN … ELSE … END`" },
           { ask: "In one row, show how many drinks cost 4 or more, then how many cost less than 4.", answer: "SELECT SUM(CASE WHEN price >= 4 THEN 1 ELSE 0 END), SUM(CASE WHEN price < 4 THEN 1 ELSE 0 END) FROM drinks", hint: "Turn each row into 1 or 0 with CASE, then SUM it." },
+        ],
+      },
+      {
+        id: "sql-p2",
+        title: "Count like a shopkeeper",
+        about: "Three questions about totals, with no recipe.",
+        idea: [
+          "Each of these needs groups. Before you write anything, ask: **one row for each what?**",
+          "Then decide whether a rule is about single rows (`WHERE`) or whole groups (`HAVING`).",
+        ],
+        example: "SELECT * FROM order_items;",
+        notice: "One row here is one drink on one order.",
+        tasks: [
+          { ask: "Show each drink_id and the money it made, but only drinks that made 10 or more. Most money first.", answer: "SELECT drink_id, SUM(quantity * price_paid) AS money FROM order_items GROUP BY drink_id HAVING SUM(quantity * price_paid) >= 10 ORDER BY money DESC", hint: "One row for each drink_id. The rule is about the group's total.", ordered: true },
+          { ask: "How many orders did each staff member take from 1 May 2026 on? Show staff_id and the count.", answer: "SELECT staff_id, COUNT(*) FROM orders WHERE ordered_on >= '2026-05-01' GROUP BY staff_id", hint: "The date rule is about single rows, so it goes in WHERE. Dates are text here: `'2026-05-01'`." },
+          { ask: "For each known customer, show the customer_id, their orders before 1 May 2026, and their orders from 1 May on, side by side.", answer: "SELECT customer_id, SUM(CASE WHEN ordered_on < '2026-05-01' THEN 1 ELSE 0 END) AS before_may, SUM(CASE WHEN ordered_on >= '2026-05-01' THEN 1 ELSE 0 END) AS from_may FROM orders WHERE customer_id IS NOT NULL GROUP BY customer_id", hint: "Use CASE inside SUM, once for each column." },
         ],
       },
     ],
@@ -302,6 +334,22 @@ export const SQL_LEVELS: SqlLevel[] = [
         ],
         word: { word: "Fan-out", meaning: "When a join repeats rows because one row matches many. It can make totals too big." },
       },
+      {
+        id: "sql-p3",
+        title: "Which join?",
+        about: "Pick the right join for each question.",
+        idea: [
+          "For each question, ask two things: **which tables hold the answer**, and **should rows without a match stay?**",
+          "If they should stay, start from the table you want to keep whole and use `LEFT JOIN`.",
+        ],
+        example: "SELECT * FROM order_items LIMIT 5;",
+        notice: "Two ids and two numbers. The names are in other tables.",
+        tasks: [
+          { ask: "Show every drink's name and how many cups were sold in total. Drinks that never sold should show 0.", answer: "SELECT d.name, COALESCE(SUM(i.quantity), 0) AS sold FROM drinks d LEFT JOIN order_items i ON i.drink_id = d.id GROUP BY d.id, d.name", hint: "Keep every drink. SUM gives NULL when there's nothing to add, and COALESCE can turn that into 0." },
+          { ask: "Show the names of staff who took an order with a Mocha in it, each name once.", answer: "SELECT DISTINCT s.name FROM staff s JOIN orders o ON o.staff_id = s.id JOIN order_items i ON i.order_id = o.id JOIN drinks d ON d.id = i.drink_id WHERE d.name = 'Mocha'", hint: "Follow the links: staff, orders, order_items, drinks." },
+          { ask: "Show each drink's name and how many different known customers have bought it. Leave out drinks nobody known has bought.", answer: "SELECT d.name, COUNT(DISTINCT o.customer_id) FROM drinks d JOIN order_items i ON i.drink_id = d.id JOIN orders o ON o.id = i.order_id WHERE o.customer_id IS NOT NULL GROUP BY d.id, d.name", hint: "One customer can buy a drink many times, so count DISTINCT customers." },
+        ],
+      },
     ],
   },
   {
@@ -373,6 +421,22 @@ export const SQL_LEVELS: SqlLevel[] = [
         tasks: [
           { ask: "Show the id and date of every order in April 2026.", answer: "SELECT id, ordered_on FROM orders WHERE ordered_on >= '2026-04-01' AND ordered_on < '2026-05-01'", hint: "On or after the 1st of April, and before the 1st of May." },
           { ask: "For each month, show the month (like 2026-04) and the money taken, earliest month first.", answer: "SELECT strftime('%Y-%m', o.ordered_on) AS month, SUM(i.quantity * i.price_paid) FROM orders o JOIN order_items i ON i.order_id = o.id GROUP BY month ORDER BY month", hint: "The date is in orders and the money is in order_items, so join them first.", ordered: true },
+        ],
+      },
+      {
+        id: "sql-p4",
+        title: "One step at a time",
+        about: "Harder questions, solved in small pieces.",
+        idea: [
+          "When a question feels too big, split it. Give each piece a name with `WITH`, and check it before you go on.",
+          "There's often more than one good answer. Yours only has to return the right rows.",
+        ],
+        example: "SELECT kind, AVG(price) AS average_price\nFROM drinks\nGROUP BY kind;",
+        notice: "This could be the first step of the first question.",
+        tasks: [
+          { ask: "Show the name and price of drinks that cost more than the average of their own kind.", answer: "WITH averages AS (SELECT kind, AVG(price) AS average_price FROM drinks GROUP BY kind) SELECT d.name, d.price FROM drinks d JOIN averages a ON a.kind = d.kind WHERE d.price > a.average_price", hint: "Step 1 is the average for each kind. Step 2 joins drinks to it by kind." },
+          { ask: "Show the names of customers who ordered in April 2026, but not in May 2026.", answer: "SELECT c.name FROM customers c WHERE EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id AND o.ordered_on >= '2026-04-01' AND o.ordered_on < '2026-05-01') AND NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id AND o.ordered_on >= '2026-05-01' AND o.ordered_on < '2026-06-01')", hint: "One EXISTS for April, and one NOT EXISTS for May." },
+          { ask: "Show the day with the highest sales, and the sales on that day.", answer: "WITH days AS (SELECT o.ordered_on AS day, SUM(i.quantity * i.price_paid) AS sales FROM orders o JOIN order_items i ON i.order_id = o.id GROUP BY o.ordered_on) SELECT day, sales FROM days WHERE sales = (SELECT MAX(sales) FROM days)", hint: "Step 1 is the sales of each day. Step 2 keeps the day that equals the MAX." },
         ],
       },
     ],

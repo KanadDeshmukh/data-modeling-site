@@ -24,6 +24,8 @@ export type Scenario = {
   word: { word: string; meaning: string };
   /** The idea to take away. */
   end: string;
+  /** The same design written as SQL, for the curious. */
+  sql?: string;
 };
 
 const g = (title: string, columns: string[], rows: (string | number)[][]): Grid => ({ title, columns, rows });
@@ -66,6 +68,15 @@ export const LEVEL_2: Scenario[] = [
     },
     word: { word: "First normal form", meaning: "Every cell holds one value, and there are no repeating columns like label 1, label 2." },
     end: "When you see commas inside a cell, or column names ending in 1, 2, 3, a table is hiding in there.",
+    sql: `CREATE TABLE drink_labels (
+  drink_id INTEGER REFERENCES drinks(id),
+  label TEXT NOT NULL,
+  PRIMARY KEY (drink_id, label)
+);
+
+SELECT drink_id
+FROM drink_labels
+WHERE label = 'vegan';`,
   },
   {
     id: 9,
@@ -104,6 +115,12 @@ export const LEVEL_2: Scenario[] = [
     },
     word: { word: "Second normal form", meaning: "When a key has several parts, every other column depends on all of them, not just one." },
     end: "Look out for this in tables whose key has two or more parts, like the middle table of a many-to-many link.",
+    sql: `CREATE TABLE order_items (
+  order_id INTEGER REFERENCES orders(id),
+  drink_id INTEGER REFERENCES drinks(id),
+  quantity INTEGER NOT NULL,
+  PRIMARY KEY (order_id, drink_id)
+);`,
   },
   {
     id: 10,
@@ -142,6 +159,16 @@ export const LEVEL_2: Scenario[] = [
     },
     word: { word: "Third normal form", meaning: "Every column is a fact about the key, and not a fact about some other column." },
     end: "A famous way to remember it: every fact depends on the key, the whole key, and nothing but the key.",
+    sql: `CREATE TABLE cities (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  delivery_fee REAL NOT NULL
+);
+CREATE TABLE customers (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL,
+  city_id INTEGER REFERENCES cities(id)
+);`,
   },
   {
     id: 11,
@@ -172,6 +199,11 @@ export const LEVEL_2: Scenario[] = [
     },
     word: { word: "Data integrity", meaning: "Being able to trust that the data is complete and makes sense, because rules protect it." },
     end: "Write the rules down as part of your design: what's required, what can't repeat, and which values make sense.",
+    sql: `CREATE TABLE drinks (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  price REAL NOT NULL CHECK (price > 0)
+);`,
   },
   {
     id: 12,
@@ -202,6 +234,13 @@ export const LEVEL_2: Scenario[] = [
     },
     word: { word: "Optional column", meaning: "A column that's allowed to be empty. Decide for each column whether empty makes sense." },
     end: "For each column, ask: can this really be missing? If not, make it required.",
+    sql: `CREATE TABLE customers (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL, -- required
+  phone TEXT UNIQUE   -- can be empty
+);
+
+SELECT COUNT(phone) FROM customers;`,
   },
   {
     id: 13,
@@ -232,6 +271,8 @@ export const LEVEL_2: Scenario[] = [
     },
     word: { word: "Index", meaning: "A sorted list the database keeps, so it can jump to rows instead of reading them all." },
     end: "Design the tables to be correct first. Then add indexes for the questions people ask.",
+    sql: `CREATE INDEX orders_by_customer
+ON orders(customer_id);`,
   },
   {
     id: 14,
@@ -262,6 +303,14 @@ export const LEVEL_2: Scenario[] = [
     },
     word: { word: "Migration", meaning: "A planned change to a live database, made in small steps that you can check." },
     end: "Real designs are never finished. Professionals change them in small, safe steps.",
+    sql: `-- 1. Add
+ALTER TABLE customers ADD COLUMN first_name TEXT;
+ALTER TABLE customers ADD COLUMN last_name TEXT;
+
+-- 2. Copy, and move the apps one by one
+
+-- 3. Remove, when nobody uses it
+ALTER TABLE customers DROP COLUMN name;`,
   },
 ];
 
@@ -325,6 +374,10 @@ export const LEVEL_3: Scenario[] = [
     },
     word: { word: "Grain", meaning: "What one row of a table means. For example: one drink on one order." },
     end: "Say it out loud as one sentence: \"One row is one …\". If you can't finish it, the design isn't ready.",
+    sql: `SELECT drink, SUM(amount) AS money
+FROM sales
+GROUP BY drink
+ORDER BY money DESC;`,
   },
   {
     id: 17,
@@ -359,6 +412,12 @@ export const LEVEL_3: Scenario[] = [
     },
     word: { word: "Star schema", meaning: "A fact table of events in the middle, with dimension tables around it that describe who, what, where and when." },
     end: "The middle one is the fact table, and the ones around it are dimension tables. Draw it, and it looks like a star.",
+    sql: `SELECT d.kind, t.month,
+       SUM(s.amount) AS money
+FROM sales AS s
+JOIN drinks AS d ON d.id = s.drink_id
+JOIN dates AS t ON t.id = s.date_id
+GROUP BY d.kind, t.month;`,
   },
   {
     id: 18,
@@ -388,6 +447,11 @@ export const LEVEL_3: Scenario[] = [
     },
     word: { word: "Slowly changing dimension", meaning: "A way to handle details that change now and then. \"Type 1\" overwrites them, and \"type 2\" adds a new row with dates." },
     end: "For each detail, ask the people who use the report: should the past change too?",
+    sql: `SELECT c.city, SUM(s.amount) AS money
+FROM sales AS s
+JOIN customers AS c
+  ON c.row_id = s.customer_row_id
+GROUP BY c.city;`,
   },
   {
     id: 19,
@@ -418,6 +482,9 @@ export const LEVEL_3: Scenario[] = [
     },
     word: { word: "Additive measure", meaning: "A number you can add up across anything, like an amount or a quantity. Averages and balances are not." },
     end: "Before you store a number, try adding two rows together. Does the answer mean anything?",
+    sql: `SELECT SUM(amount) / SUM(quantity)
+       AS average_price
+FROM sales;`,
   },
   {
     id: 20,
@@ -447,6 +514,14 @@ export const LEVEL_3: Scenario[] = [
     },
     word: { word: "Conformed dimension", meaning: "One describing table, like customers or dates, that many reports share so their numbers agree." },
     end: "When two reports disagree, the cause is often two different lists of the same thing.",
+    sql: `SELECT c.name, SUM(all_sales.amount) AS total
+FROM customers AS c
+JOIN (
+  SELECT customer_id, amount FROM shop_sales
+  UNION ALL
+  SELECT customer_id, amount FROM delivery_sales
+) AS all_sales ON all_sales.customer_id = c.id
+GROUP BY c.id, c.name;`,
   },
 ];
 
@@ -510,6 +585,13 @@ export const LEVEL_4: Scenario[] = [
     },
     word: { word: "Denormalization", meaning: "Storing a fact twice on purpose, to make reading faster, with a plan to keep the copies the same." },
     end: "Start normalized. Copy later, and only when you've measured a real problem.",
+    sql: `BEGIN;
+INSERT INTO ratings (drink_id, stars) VALUES (2, 5);
+UPDATE drinks
+SET ratings = ratings + 1,
+    total_stars = total_stars + 5
+WHERE id = 2;
+COMMIT;`,
   },
   {
     id: 23,
@@ -604,6 +686,12 @@ export const LEVEL_4: Scenario[] = [
     ],
     word: { word: "Design review", meaning: "Reading someone's model with real situations in mind, and showing what would go wrong before it does." },
     end: "Test other people's designs the way you tested your own: \"What happens if …?\"",
+    sql: `CREATE TABLE sign_ups (
+  member_id INTEGER REFERENCES members(id),
+  class_id INTEGER REFERENCES classes(id),
+  joined_on TEXT NOT NULL,
+  PRIMARY KEY (member_id, class_id)
+);`,
   },
   {
     id: 26,
@@ -650,6 +738,15 @@ export const LEVEL_4: Scenario[] = [
     ],
     word: { word: "Trade-off", meaning: "Giving up one good thing to get another. Professionals can say which one they chose, and why." },
     end: "You turned one vague sentence into a design you can explain. That's the job. Now find something real, and model it.",
+    sql: `CREATE TABLE trips (
+  id INTEGER PRIMARY KEY,
+  bike_id INTEGER NOT NULL REFERENCES bikes(id),
+  start_station_id INTEGER NOT NULL REFERENCES stations(id),
+  end_station_id INTEGER REFERENCES stations(id),
+  started_at TEXT NOT NULL,
+  ended_at TEXT,
+  amount_charged REAL
+);`,
   },
 ];
 
