@@ -219,6 +219,26 @@ footer { padding: 48px max(20px, calc(50vw - 540px)) 40px; color: var(--soft); f
 .reading .lessons .count { margin-left: auto; text-align: right; }
 .chapter { padding: 0 18px 18px; }
 
+/* All of SQL, and the playground */
+.reference { max-width: 1080px; margin: 0 auto; padding: 36px 20px 90px; }
+.reference nav { display: flex; gap: 22px; margin-bottom: 30px; }
+.reference h1 { font-size: clamp(34px, 6vw, 50px); line-height: 1.08; margin-bottom: 14px; }
+.reference .intro { font-size: 20px; max-width: 34em; margin-bottom: 20px; }
+.reference input { width: 100%; max-width: 460px; border-width: 3px; font-size: 18px; }
+.reference section { margin-top: 40px; }
+.reference h2 { font-size: 26px; font-weight: 600; margin-bottom: 14px; }
+.reference section > ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 28px 32px; align-items: start; }
+.reference section li h3 { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+.reference section li p { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px; }
+.reference .none { font-size: 24px; margin-top: 24px; }
+.wide-table { overflow-x: auto; margin-top: 14px; border: 3px solid var(--ink); border-radius: var(--wobbly); }
+.wide-table table { border-collapse: collapse; min-width: 100%; }
+.wide-table th, .wide-table td { padding: 10px 14px; height: auto; position: static; box-shadow: none; border-bottom: 1px solid var(--line); text-align: left; }
+.wide-table thead th { border-bottom: 3px solid var(--ink); }
+.wide-table code { white-space: nowrap; }
+.playground { max-width: 860px; }
+.playground .result { margin: 22px 0; }
+
 /* Short pages: practice, progress and progress links */
 .small-page { padding: 40px max(20px, calc(50vw - 320px)) 60px; display: grid; gap: 18px; align-content: start; justify-items: start; }
 .small-page > * { max-width: 100%; }

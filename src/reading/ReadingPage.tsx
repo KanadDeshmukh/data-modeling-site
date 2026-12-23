@@ -75,7 +75,7 @@ export function ContentsPage() {
         </nav>
         <h1>Read it like a book</h1>
         <p className="intro">
-          Nine short chapters in plain language, about {CHAPTERS.reduce((sum, c) => sum + minutes(c), 0)} minutes in all.
+          {CHAPTERS.length} short chapters in plain language, about {CHAPTERS.reduce((sum, c) => sum + minutes(c), 0)} minutes in all.
           Read one before its lessons, after them, or straight through.
         </p>
         <ol className="lessons">

@@ -24,7 +24,7 @@ it("shows building SQL that runs", () => {
   for (const b of blocks) {
     if (typeof b === "string" || !("build" in b)) continue;
     const db = new SQL.Database();
-    db.exec("CREATE TABLE accounts (id, balance)");
+    db.exec("CREATE TABLE accounts (id, balance); CREATE TABLE order_items (order_id, quantity, price_paid)");
     expect(() => db.exec(b.build), b.build).not.toThrow();
     db.close();
   }

@@ -343,6 +343,49 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
+    id: "read-10",
+    stage: "sql-f",
+    title: "Taking care of a living database",
+    intro: "Asking questions is half of SQL. The other half is looking after data that people depend on, while they're using it.",
+    sections: [
+      {
+        heading: "Give good questions a name",
+        blocks: [
+          "If three people write the same join, you'll soon have three slightly different answers. Save the good one as a **view**. It's a query with a name, and everybody uses it like a table.",
+          { build: "CREATE VIEW order_totals AS\nSELECT order_id, SUM(quantity * price_paid) AS total\nFROM order_items\nGROUP BY order_id;" },
+          "A view keeps no copy of the data, so it can't go out of date. It's also a polite way to hide things: let people see a view without phone numbers, and keep the real table to yourself.",
+        ],
+      },
+      {
+        heading: "Decide what happens to the children",
+        blocks: [
+          "An order belongs to a customer. If the customer is deleted, there are three choices: refuse, delete the orders as well, or keep them with no owner. Each is right somewhere. A shopping cart can vanish with its customer. A paid order shouldn't, because the money was real.",
+          "The database refuses unless you say otherwise. Be glad about that. It's far easier to loosen a rule later than to bring back ten thousand orders.",
+        ],
+      },
+      {
+        heading: "Let the database remember",
+        blocks: [
+          "\"Who changed this price, and when?\" If you only store today's price, nobody can say. A **trigger** can write a line of history each time a price changes, whoever changes it and from wherever.",
+          "But triggers work out of sight. Someone changes one row, and something else happens that they didn't ask for. Use a few, write them down, and tell your colleagues.",
+        ],
+      },
+      {
+        heading: "Never trust what people type",
+        blocks: [
+          "Suppose your website puts whatever a visitor types straight into a query. Most people type a name. One person types a piece of SQL, and suddenly your query says something you never wrote.",
+          { sql: "SELECT COUNT(*) AS rows_shown\nFROM customers\nWHERE name = 'x' OR '1' = '1';", result: g("result", ["rows_shown"], [[8]]) },
+          "Every customer, from one search box. The cure is old and simple: send the text separately from the SQL, as a **parameter**. Then the database treats it as text, however odd it looks. If you remember one thing about security from this site, make it this.",
+          { note: "Before any big change: make a backup, try it on a copy, and know how you'd undo it. If you can't answer the last one, you're not ready to press Run." },
+        ],
+      },
+    ],
+    check: [
+      { ask: "A view shows last month's numbers perfectly. New orders come in. Do you need to update the view?", answer: "No. It runs its query again each time, so it always shows the latest data." },
+      { ask: "Should deleting a customer cascade to their invoices?", answer: "Almost certainly not. Invoices are records of real money, and you may have to keep them by law. Refuse the delete, or remove the private details instead." },
+    ],
+  },
+  {
     id: "read-8",
     stage: "design-3",
     title: "A second model, just for questions",
@@ -389,6 +432,49 @@ export const CHAPTERS: Chapter[] = [
     check: [
       { ask: "Your sales table has one row per day. Someone asks for the busiest hour. What now?", answer: "You can't answer it from that table, because the hours were added together. You need a finer grain, like one row for each order with its time." },
       { ask: "Why is repeating a kind of drink fine in a warehouse, but not at the till?", answer: "The warehouse is filled by one process and mostly read, so the copies stay the same. At the till, many people change data by hand." },
+    ],
+  },
+  {
+    id: "read-11",
+    stage: "sql-g",
+    title: "The questions companies really ask",
+    intro: "At work, nobody asks you for a window function. They ask if things are getting better. This chapter turns questions like that into SQL.",
+    sections: [
+      {
+        heading: "\"Is it going up?\"",
+        blocks: [
+          "Sales on one day tell you about the weather. To see a direction, smooth things out: for each day, take the average of that day and a few before it. That's a **moving average**, and it's one line in a window function.",
+          "Pick the length with care. For a shop with quiet Mondays and busy Saturdays, use seven days, so each average holds one of each.",
+        ],
+      },
+      {
+        heading: "\"What matters most?\"",
+        blocks: [
+          "Totals become useful next to each other. Latte made $36. Is that a lot? As a share of everything sold, you can tell at once.",
+          { sql: "WITH sold AS (\n  SELECT drink_id, SUM(quantity * price_paid) AS money\n  FROM order_items\n  GROUP BY drink_id\n)\nSELECT drink_id, money,\n       ROUND(100.0 * money / SUM(money) OVER (), 1) AS percent\nFROM sold\nORDER BY money DESC\nLIMIT 3;", result: g("result", ["drink_id", "money", "percent"], [[2, 36, 32.7], [4, 18, 16.4], [3, 12.5, 11.4]]) },
+          "One drink out of eight brings in a third of the money. That's a sentence a manager can use.",
+        ],
+      },
+      {
+        heading: "\"Are people coming back?\"",
+        blocks: [
+          "Ten new customers a week sounds wonderful, until you notice that nobody comes twice. So put people in groups by when they first came, and follow each group. Of the five customers who first ordered in April, three ordered again in May. That's a **cohort**, and the share that returns is **retention**.",
+          "Be careful with small groups. Three out of five is 60 percent, but one more customer would change it a lot. Always show the count beside the percentage.",
+        ],
+      },
+      {
+        heading: "\"Why don't these numbers match?\"",
+        blocks: [
+          "You'll hear this one more than any other. In my list of usual suspects, duplicates come first. Someone signed up twice, once with a capital letter and once with a space at the end.",
+          { sql: "SELECT COUNT(DISTINCT email) AS looks_like,\n       COUNT(DISTINCT LOWER(TRIM(email))) AS really\nFROM newsletter;", result: g("result", ["looks_like", "really"], [[6, 4]]) },
+          "Next come joins that repeat rows, then missing values that quietly drop out, and then two people meaning different things by \"customer\". Work through them in that order and you'll usually find it before lunch.",
+          { note: "Give the answer first, then the number, then the warning: \"Yes, people come back. Three out of five April customers did. It's a small group, so let's look again next month.\"" },
+        ],
+      },
+    ],
+    check: [
+      { ask: "Sales are up 20 percent, but fewer customers return. Is the business healthy?", answer: "Maybe not. New customers can hide the ones who leave. Look at each starting group and see how many come back." },
+      { ask: "Why clean emails before counting people?", answer: "A database sees 'MEI@example.com' and 'mei@example.com' as different text, so one person counts as two." },
     ],
   },
   {

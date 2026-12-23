@@ -14,6 +14,8 @@ import { CHAPTERS } from "./reading/chapters";
 import { ContentsPage, ReadingPage } from "./reading/ReadingPage";
 import { ScenarioPage } from "./scenarios/ScenarioPage";
 import { SCENARIOS } from "./scenarios/lessons";
+import { PlaygroundPage } from "./sql/PlaygroundPage";
+import { ReferencePage } from "./sql/ReferencePage";
 import { SqlPage } from "./sql/SqlPage";
 import { SQL_LESSONS } from "./sql/lessons";
 
@@ -24,6 +26,8 @@ function pageFor(id: string) {
   if (id === "practice") return <Practice />;
   if (id === "progress") return <ProgressPage />;
   if (id.startsWith("continue=")) return <ContinuePage code={id.slice("continue=".length)} />;
+  if (id === "sql") return <ReferencePage />;
+  if (id === "playground" || id.startsWith("playground=")) return <PlaygroundPage code={id.slice("playground=".length)} />;
   if (id === "read") return <ContentsPage />;
   const chapter = CHAPTERS.find((c) => c.id === id);
   if (chapter) return <ReadingPage chapter={chapter} />;

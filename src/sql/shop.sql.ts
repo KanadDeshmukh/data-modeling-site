@@ -39,6 +39,17 @@ INSERT INTO order_items VALUES
   (101,1,1,3), (102,2,2,4), (102,3,1,2.5), (103,3,1,2.5), (104,4,1,4.5), (104,2,1,4), (105,2,1,4),
   (106,5,2,4), (106,1,1,3), (107,4,1,4.5), (108,3,2,2.5), (108,6,1,3.5), (109,8,1,4.5), (110,2,1,4),
   (110,4,2,4.5), (111,6,2,3.5), (112,1,2,3), (112,2,1,4), (113,3,1,2.5), (113,8,1,4.5), (114,5,1,4), (115,2,3,4);
+
+CREATE TABLE newsletter (id INTEGER PRIMARY KEY, email TEXT NOT NULL, signed_up TEXT);
+INSERT INTO newsletter VALUES
+  (1,' Sam@Example.com ','2026-03-02'), (2,'priya@example.com','2026-03-05'), (3,'sam@example.com','2026-03-09'),
+  (4,'MEI@example.com','2026-03-11'), (5,'mei@example.com ','2026-04-01'), (6,'leo@example.com','2026-04-04');
+
+CREATE TABLE web_orders (id INTEGER PRIMARY KEY, details TEXT NOT NULL);
+INSERT INTO web_orders VALUES
+  (1,'{"name":"Ana","drink":"Latte","size":"large","extras":["oat milk","vanilla"]}'),
+  (2,'{"name":"Ben","drink":"Chai","size":"small","extras":[]}'),
+  (3,'{"name":"Chloe","drink":"Mocha","size":"large","extras":["cream"]}');
 `;
 
 /** Shown beside the editor, so nobody has to remember column names. */
@@ -48,4 +59,6 @@ export const TABLES: Record<string, string[]> = {
   orders: ["id", "customer_id", "staff_id", "ordered_on"],
   order_items: ["order_id", "drink_id", "quantity", "price_paid"],
   staff: ["id", "name", "manager_id"],
+  newsletter: ["id", "email", "signed_up"],
+  web_orders: ["id", "details"],
 };

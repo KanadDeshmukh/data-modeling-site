@@ -30,6 +30,10 @@ const designStage = (id: string, title: string, about: string, why: string, less
   lessons: lessons.map(design),
 });
 
+// Lessons are numbered by their place in the course, so new ones can be added anywhere without changing saved progress.
+const SQL_NUMBERS = new Map(SQL_LESSONS.filter((l) => !l.id.startsWith("sql-p")).map((l, i) => [l.id, i + 1]));
+const sqlLabel = (id: string) => (id.startsWith("sql-p") ? `SQL practice ${id.slice(5)}` : `SQL lesson ${SQL_NUMBERS.get(id)}`);
+
 const sqlStage = (index: number, why: string): Stage => {
   const { id, title, about, lessons } = SQL_LEVELS[index];
   return {
@@ -38,7 +42,7 @@ const sqlStage = (index: number, why: string): Stage => {
     title,
     about,
     why,
-    lessons: lessons.map((l) => ({ id: l.id, label: l.id.startsWith("sql-p") ? `SQL practice ${l.id.slice(5)}` : `SQL lesson ${l.id.slice(4)}`, title: l.title, about: l.about })),
+    lessons: lessons.map((l) => ({ id: l.id, label: sqlLabel(l.id), title: l.title, about: l.about })),
   };
 };
 
@@ -50,7 +54,9 @@ export const COURSE: Stage[] = [
   designStage("design-2", "Design 2: Rules and real life", "The famous design rules, speed, and changing a live database.", "You've used tables that were designed well. Now learn the rules behind them.", LEVEL_2),
   sqlStage(3, "Time for questions that need more than one step."),
   sqlStage(4, "These are the tools people use at work every day."),
+  sqlStage(5, "You can build a database. Now learn to keep it safe while it changes."),
   designStage("design-3", "Design 3: Models for reports", "Warehouses, star schemas, and keeping history.", "Reports need a different shape, and now you know enough SQL to see why.", LEVEL_3),
+  sqlStage(6, "You know every tool. Now use them on the questions companies really ask."),
   designStage("design-4", "Design 4: Think like a professional", "Vague requests, trade-offs, privacy, reviews and a final project.", "You know the tools. This part is about judgment.", LEVEL_4),
 ];
 

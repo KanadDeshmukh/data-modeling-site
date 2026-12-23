@@ -2,31 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { Bean } from "../components/Bean";
 import { Rich } from "../components/Rich";
 import { Finished, LessonHeader, type StepView } from "../components/Shell";
-import { TableCard, type TableView } from "../components/TableCard";
+import { TableCard } from "../components/TableCard";
 import { useLesson } from "../useLesson";
 import { runSql } from "./client";
 import type { Table, Task, Verdict } from "./engine";
 import { JoinPicture } from "./JoinPicture";
 import type { SqlLesson } from "./lessons";
 import { OrderPicture } from "./OrderPicture";
-import { TABLES } from "./shop.sql";
+import { TableList, toCard } from "./TableList";
 
 const START = { code: {} as Record<string, string>, solved: [] as string[] };
-const MOST_ROWS = 200;
-
-function toCard(title: string, table: Table): TableView {
-  const { columns, rows } = table;
-  return {
-    title,
-    heads: columns.map((name) => ({ name })),
-    rows: rows.slice(0, MOST_ROWS).map((row, key) => ({
-      key,
-      cells: row.map((v) => ({ text: v === null ? "NULL" : typeof v === "number" ? String(Math.round(v * 1e6) / 1e6) : String(v) })),
-    })),
-    footer: rows.length > MOST_ROWS ? `The first ${MOST_ROWS} of ${rows.length} rows` : `${rows.length} ${rows.length === 1 ? "row" : "rows"}`,
-  };
-}
-
 /** Start each part of a query on its own line, except inside brackets. */
 function inLines(sql: string) {
   let depth = 0;
@@ -208,18 +193,7 @@ export function SqlPage({ lesson }: { lesson: SqlLesson }) {
             {verdict && !verdict.table && !verdict.error && !task && <p className="hand">That worked. It didn't return any rows.</p>}
           </div>
 
-          <div className="tables">
-            <h2>The shop's tables</h2>
-            <ul>
-              {Object.entries(TABLES).map(([name, columns]) => (
-                <li key={name}>
-                  <button onClick={() => peek(name, `SELECT * FROM ${name}`)} disabled={busy} aria-label={`Look inside ${name}`}>{name}</button>
-                  <span>{columns.join(", ")}</span>
-                </li>
-              ))}
-            </ul>
-            <p>Tap a name to look inside. The shop starts fresh every time you press Run, so you can't break anything.</p>
-          </div>
+          <TableList onLook={(name) => peek(name, `SELECT * FROM ${name}`)} disabled={busy} />
         </section>
       </main>
     </div>

@@ -63,7 +63,8 @@ export function Home() {
           I suggest this order, but you can start anywhere.
         </p>
         <p className="lead">
-          Like reading first? <a href="#read">Read it like a book</a>, in nine short chapters.
+          Like reading first? <a href="#read">Read it like a book</a>. Looking for something?{" "}
+          <a href="#sql">All of SQL on one page</a>
         </p>
         {wordsMet().length > 0 && (
           <p className="lead">
@@ -101,7 +102,7 @@ export function Home() {
                     {stage.lessons.map((l) => (
                       <li key={l.id}>
                         <a href={`#${l.id}`} className={l === upNext ? "up-next" : ""}>
-                          <span className={isDone(l) ? "number on" : "number"}>{l.id.split("-")[1].toUpperCase()}</span>
+                          <span className={isDone(l) ? "number on" : "number"}>{l.label.replace(/^SQL practice /, "P").replace(/^\D+(?=\d)/, (words) => (words === "P" ? "P" : ""))}</span>
                           <span>
                             <b>{l.title}</b>
                             {l.about}

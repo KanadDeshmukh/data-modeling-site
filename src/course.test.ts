@@ -2,8 +2,8 @@ import { expect, it } from "vitest";
 import { ALL_LESSONS, nextLesson, WORDS } from "./course";
 
 it("has every lesson once", () => {
-  expect(ALL_LESSONS).toHaveLength(57);
-  expect(new Set(ALL_LESSONS.map((l) => l.id)).size).toBe(57);
+  expect(ALL_LESSONS).toHaveLength(74);
+  expect(new Set(ALL_LESSONS.map((l) => l.id)).size).toBe(74);
 });
 
 it("suggests SQL after the first design level, and nothing after the last lesson", () => {
