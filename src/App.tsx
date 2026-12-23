@@ -10,6 +10,8 @@ import { ContinuePage } from "./pages/ContinuePage";
 import { Home } from "./pages/Home";
 import { Practice } from "./pages/Practice";
 import { ProgressPage } from "./pages/ProgressPage";
+import { CHAPTERS } from "./reading/chapters";
+import { ContentsPage, ReadingPage } from "./reading/ReadingPage";
 import { ScenarioPage } from "./scenarios/ScenarioPage";
 import { SCENARIOS } from "./scenarios/lessons";
 import { SqlPage } from "./sql/SqlPage";
@@ -22,6 +24,9 @@ function pageFor(id: string) {
   if (id === "practice") return <Practice />;
   if (id === "progress") return <ProgressPage />;
   if (id.startsWith("continue=")) return <ContinuePage code={id.slice("continue=".length)} />;
+  if (id === "read") return <ContentsPage />;
+  const chapter = CHAPTERS.find((c) => c.id === id);
+  if (chapter) return <ReadingPage chapter={chapter} />;
   const sql = SQL_LESSONS.find((l) => l.id === id);
   if (sql) return <SqlPage lesson={sql} />;
   const scenario = SCENARIOS.find((s) => `lesson-${s.id}` === id);

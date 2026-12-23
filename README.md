@@ -22,6 +22,7 @@ Then open the address it prints. The page updates by itself when you save a file
 | `src/sql/lessons.ts` | The SQL lessons: the idea, an example, and tasks with answers and hints. |
 | `src/sql/shop.sql.ts` | The coffee shop's database that the SQL lessons use. |
 | `src/sql/engine.ts` | Runs a learner's SQL and compares it with the answer. |
+| `src/reading/chapters.ts` | The nine chapters people can read like a book. |
 | `src/lessons.ts` | Titles and words for design lessons 1 to 7. |
 | `src/lesson1/` to `src/lesson7/` | Design lessons 1 to 7, each with its own screen code. |
 | Files ending in `.test.ts` | Checks that every lesson can be solved and has the right answers. |

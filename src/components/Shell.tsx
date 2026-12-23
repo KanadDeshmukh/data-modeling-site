@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { findLesson, nextLesson, stageOf } from "../course";
+import { CHAPTERS } from "../reading/chapters";
 import { Bean, type Mood } from "./Bean";
 import { Canvas, type CanvasLink, type CanvasTable } from "./Canvas";
 
@@ -94,6 +95,7 @@ export function Shell({ lesson, index, count, now, message, onBack, canvas, tabl
 export function Finished({ lesson, onRestart }: { lesson: string; onRestart: () => void }) {
   const next = nextLesson(lesson);
   const stage = next && stageOf(next.id);
+  const chapter = CHAPTERS.find((c) => c.stage === stageOf(lesson).id)!;
   return (
     <>
       {stage && stage !== stageOf(lesson) && (
@@ -107,6 +109,9 @@ export function Finished({ lesson, onRestart }: { lesson: string; onRestart: () 
         <a className="go" href="#home">See all lessons</a>
       )}
       <button className="quiet" onClick={onRestart}>Start again</button>
+      <p className="suggest">
+        Want the longer story? <a href={`#${chapter.id}`}>Read "{chapter.title}"</a>
+      </p>
     </>
   );
 }

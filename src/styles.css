@@ -198,6 +198,27 @@ footer { padding: 48px max(20px, calc(50vw - 540px)) 40px; color: var(--soft); f
 .stages .lessons a { padding-inline: 18px; }
 .stages .lessons li:last-child a { border-bottom: 0; }
 
+/* Chapters */
+.reading { max-width: 700px; margin: 0 auto; padding: 36px 20px 90px; font-size: 19px; line-height: 1.65; }
+.reading nav { display: flex; gap: 22px; font-size: 17px; margin-bottom: 36px; }
+.reading .count { text-align: left; color: var(--soft); font-size: 17px; }
+.reading h1 { font-size: clamp(34px, 6vw, 50px); line-height: 1.08; margin: 6px 0 16px; text-wrap: balance; }
+.reading .intro { font-size: 22px; line-height: 1.5; margin-bottom: 8px; }
+.reading > section > * + * { margin-top: 18px; }
+.reading h2 { font-size: 28px; line-height: 1.2; font-weight: 600; margin: 48px 0 0; }
+.reading > section > h2 + * { margin-top: 12px; }
+.reading ul { padding-left: 24px; display: grid; gap: 10px; }
+.reading pre { font-size: 16px; padding: 16px 18px; }
+.reading .card { line-height: 1.4; }
+.reading .rows { max-height: none; }
+.reading .aside { padding: 16px 20px; background: var(--yellow); color: var(--on-yellow); border: 3px solid var(--ink); border-radius: var(--wobbly); }
+.reading .aside code { background: rgb(255 255 255 / 0.55); }
+.reading details { border-top: 2px solid var(--line); padding: 8px 0; }
+.reading .actions { margin-top: 48px; gap: 20px; }
+.reading .lessons { margin-top: 28px; line-height: 1.45; font-size: 17px; }
+.reading .lessons .count { margin-left: auto; text-align: right; }
+.chapter { padding: 0 18px 18px; }
+
 /* Short pages: practice, progress and progress links */
 .small-page { padding: 40px max(20px, calc(50vw - 320px)) 60px; display: grid; gap: 18px; align-content: start; justify-items: start; }
 .small-page > * { max-width: 100%; }

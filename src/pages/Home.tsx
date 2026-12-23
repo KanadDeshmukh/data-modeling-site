@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Bean } from "../components/Bean";
 import { ALL_LESSONS, COURSE, findLesson, nextLesson, stageOf, WORDS } from "../course";
+import { CHAPTERS, minutes } from "../reading/chapters";
 import { finishedLessons, lastLesson, read } from "../storage";
 import { wordsMet } from "./Practice";
 
@@ -61,6 +62,9 @@ export function Home() {
           {done ? `You've finished ${done} of ${ALL_LESSONS.length} lessons. ` : `${ALL_LESSONS.length} short lessons, easy ones first. `}
           I suggest this order, but you can start anywhere.
         </p>
+        <p className="lead">
+          Like reading first? <a href="#read">Read it like a book</a>, in nine short chapters.
+        </p>
         {wordsMet().length > 0 && (
           <p className="lead">
             Got two minutes? <a href="#practice">Practice words you've learned</a>
@@ -75,6 +79,7 @@ export function Home() {
         <ol className="stages">
           {COURSE.map((stage, i) => {
             if (filter !== "all" && stage.kind !== filter) return null;
+            const chapter = CHAPTERS.find((c) => c.stage === stage.id)!;
             const count = stage.lessons.filter(isDone).length;
             return (
               <li key={stage.id}>
@@ -89,6 +94,9 @@ export function Home() {
                     <span className="count">{count} of {stage.lessons.length}</span>
                   </summary>
                   <p className="why">{stage.why}</p>
+                  <p className="chapter">
+                    <a href={`#${chapter.id}`}>Read the chapter: {chapter.title}</a> ({minutes(chapter)} min)
+                  </p>
                   <ol className="lessons">
                     {stage.lessons.map((l) => (
                       <li key={l.id}>
