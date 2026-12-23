@@ -7,29 +7,33 @@ import { Lesson5 } from "./lesson5/Lesson5";
 import { Lesson6 } from "./lesson6/Lesson6";
 import { Lesson7 } from "./lesson7/Lesson7";
 import { Home } from "./pages/Home";
+import { ScenarioPage } from "./scenarios/ScenarioPage";
+import { SCENARIOS } from "./scenarios/lessons";
+import { SqlPage } from "./sql/SqlPage";
+import { SQL_LESSONS } from "./sql/lessons";
 
-// The part of the address after "#" decides what to show, for example #lesson-3.
-const PAGES: Record<string, () => React.JSX.Element> = {
-  "#lesson-1": Lesson1,
-  "#lesson-2": Lesson2,
-  "#lesson-3": Lesson3,
-  "#lesson-4": Lesson4,
-  "#lesson-5": Lesson5,
-  "#lesson-6": Lesson6,
-  "#lesson-7": Lesson7,
-};
+const HANDMADE = [Lesson1, Lesson2, Lesson3, Lesson4, Lesson5, Lesson6, Lesson7];
+
+/** The part of the address after "#" decides what to show, for example #lesson-3 or #sql-11. */
+function pageFor(id: string) {
+  const sql = SQL_LESSONS.find((l) => l.id === id);
+  if (sql) return <SqlPage lesson={sql} />;
+  const scenario = SCENARIOS.find((s) => `lesson-${s.id}` === id);
+  if (scenario) return <ScenarioPage lesson={scenario} />;
+  const Handmade = HANDMADE.find((_, i) => `lesson-${i + 1}` === id);
+  return Handmade ? <Handmade /> : <Home />;
+}
 
 export function App() {
-  const [hash, setHash] = useState(location.hash);
+  const [id, setId] = useState(location.hash.slice(1));
   useEffect(() => {
     const update = () => {
-      setHash(location.hash);
+      setId(location.hash.slice(1));
       window.scrollTo({ top: 0 });
     };
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, []);
 
-  const Page = PAGES[hash] ?? Home;
-  return <Page key={hash} />;
+  return <div key={id} className="screen">{pageFor(id)}</div>;
 }

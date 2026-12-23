@@ -33,7 +33,7 @@ const ORDERS = [
 const KEY_NAME: Record<Key, string> = { name: "customer", id: "customer id", phone: "customer phone", both: "customer" };
 
 export function Lesson3() {
-  const { p, change, message, say, next, back, restart, index, count } = useLesson(3, STEPS, START);
+  const { p, change, message, say, next, back, restart, index, count } = useLesson("lesson-3", STEPS, START);
   const key: Key = p.step === "meet" ? "name" : p.step === "choose" ? (p.key ?? "name") : "id";
   const checks = checkKey(p.key);
   const solved = checks.every((c) => c.ok);
@@ -140,13 +140,13 @@ export function Lesson3() {
           <p>A good one is never repeated, never empty, and never needs to change.</p>
         </>
       ),
-      action: <Finished lesson={3} onRestart={restart} />,
+      action: <Finished lesson="lesson-3" onRestart={restart} />,
     },
   };
 
   return (
     <Shell
-      lesson={3}
+      lesson="lesson-3"
       index={index}
       count={count}
       now={steps[p.step]}

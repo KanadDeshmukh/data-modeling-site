@@ -1,6 +1,6 @@
 # Data modeling site
 
-A website that teaches data modeling by letting people fix messy tables. Level 1, with seven lessons, is ready.
+A free website that teaches data modeling and SQL, from beginner to professional. There are 53 lessons: 26 about design and 27 about SQL.
 
 ## Run it on your computer
 
@@ -17,20 +17,27 @@ Then open the address it prints. The page updates by itself when you save a file
 
 | File | What it does |
 | --- | --- |
-| `src/lessons.ts` | Lesson titles and the word list. The easiest file to change first. |
-| `src/lesson1/` to `src/lesson7/` | One folder per lesson. `Lesson1.tsx` has the steps and what Bean says. |
-| `src/lesson1/design.ts`, `src/lesson7/library.ts` | The rules that test a learner's design. No screen code. |
-| Files ending in `.test.ts` | Checks that those rules are right. |
+| `src/course.ts` | The order of the whole course, and why each part comes when it does. |
+| `src/scenarios/lessons.ts` | Design lessons 8 to 26. Only text and tables, so it's the easiest place to add a lesson. |
+| `src/sql/lessons.ts` | The SQL lessons: the idea, an example, and tasks with answers and hints. |
+| `src/sql/shop.sql.ts` | The coffee shop's database that the SQL lessons use. |
+| `src/sql/engine.ts` | Runs a learner's SQL and compares it with the answer. |
+| `src/lessons.ts` | Titles and words for design lessons 1 to 7. |
+| `src/lesson1/` to `src/lesson7/` | Design lessons 1 to 7, each with its own screen code. |
+| Files ending in `.test.ts` | Checks that every lesson can be solved and has the right answers. |
 | `src/pages/Home.tsx` | The home page. |
-| `src/components/` | Pieces every lesson shares: Bean, a table card, the canvas, the page frame. |
+| `src/components/` | Pieces the lessons share: Bean, a table card, the canvas, the page frame. |
 | `src/storage.ts` | Remembers progress in the learner's browser. |
 | `src/styles.css` | Colors, fonts and layout. |
+
+## How the SQL lessons work
+
+SQL runs inside the visitor's own browser with [SQLite](https://sqlite.org), through [sql.js](https://github.com/sql-js/sql.js). There is no server. The database starts fresh on every run, so nobody can break it.
 
 ## Other commands
 
 - `npm test` runs the checks on the lesson's rules.
 - `npm run build` makes the finished website in `dist/`.
-- `npm run build:single` packs the site into one HTML file for sharing a preview.
 
 ## Putting it online
 

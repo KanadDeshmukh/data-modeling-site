@@ -57,7 +57,7 @@ const QUIZ = [
 const WANTED: Record<number, number> = { 2: 2, 3: 1 };
 
 export function Lesson5() {
-  const { p, change, message, say, next, back, restart, index, count } = useLesson(5, STEPS, START);
+  const { p, change, message, say, next, back, restart, index, count } = useLesson("lesson-5", STEPS, START);
   const design: Design | null = p.step === "meet" ? null : p.step === "design" ? p.design : "middle";
   const checks =
     p.step === "design"
@@ -208,13 +208,13 @@ export function Lesson5() {
           </p>
         </>
       ),
-      action: <Finished lesson={5} onRestart={restart} />,
+      action: <Finished lesson="lesson-5" onRestart={restart} />,
     },
   };
 
   return (
     <Shell
-      lesson={5}
+      lesson="lesson-5"
       index={index}
       count={count}
       now={steps[p.step]}

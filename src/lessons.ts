@@ -1,4 +1,4 @@
-// The list of lessons and the word list. The home page and the "next lesson" links use these.
+// Design level 1 and its words. Levels 2 to 4 are in scenarios/lessons.ts, and SQL is in sql/lessons.ts.
 
 export const LESSONS = [
   { id: 1, title: "One big sheet", problem: "A phone number is written three times, and one copy gets missed." },
@@ -8,12 +8,6 @@ export const LESSONS = [
   { id: 5, title: "Two drinks, one order", problem: "There's nowhere to write the second drink." },
   { id: 6, title: "The price went up", problem: "Changing the menu changes old receipts too." },
   { id: 7, title: "On your own", problem: "A library needs a design, and Bean is on a break." },
-];
-
-export const LATER = [
-  { level: 2, title: "Confident", about: "SQL, design rules, speed, and changing a live database safely." },
-  { level: 3, title: "Advanced", about: "Models for reports: facts, dimensions and star schemas." },
-  { level: 4, title: "Professional", about: "From a vague business request to a finished, explained model." },
 ];
 
 export const WORDS = [

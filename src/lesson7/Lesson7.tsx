@@ -17,7 +17,7 @@ const Brief = () => (
 );
 
 export function Lesson7() {
-  const { p, change, message, say, next, back, restart, index, count } = useLesson(7, STEPS, START);
+  const { p, change, message, say, next, back, restart, index, count } = useLesson("lesson-7", STEPS, START);
   const [name, setName] = useState("");
   const [fact, setFact] = useState<FactId | null>(null);
   const [from, setFrom] = useState("");
@@ -192,7 +192,7 @@ export function Lesson7() {
       ),
       action:
         solved && p.tested ? (
-          <button className="go" onClick={next}>Finish level 1</button>
+          <button className="go" onClick={next}>Finish the lesson</button>
         ) : (
           <>
             {!p.tested && (
@@ -206,7 +206,7 @@ export function Lesson7() {
     },
     done: {
       mood: "proud",
-      title: "You finished level 1!",
+      title: "You did it on your own!",
       body: (
         <>
           <p>
@@ -219,13 +219,13 @@ export function Lesson7() {
           </p>
         </>
       ),
-      action: <Finished lesson={7} onRestart={restart} />,
+      action: <Finished lesson="lesson-7" onRestart={restart} />,
     },
   };
 
   return (
     <Shell
-      lesson={7}
+      lesson="lesson-7"
       index={index}
       count={count}
       now={steps[p.step]}

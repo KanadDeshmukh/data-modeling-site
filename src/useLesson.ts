@@ -5,18 +5,18 @@ import { markFinished, read, write } from "./storage";
  * Keeps track of where the learner is in a lesson and what they have done.
  * `steps` must end with "done". `start` holds the lesson's own answers, all empty.
  */
-export function useLesson<S extends string, D extends object>(id: number, steps: readonly S[], start: D) {
+export function useLesson<S extends string, D extends object>(id: string, steps: readonly S[], start: D) {
   type Progress = D & { step: S };
   const beginning = { ...start, step: steps[0] } as Progress;
 
   const [p, setP] = useState<Progress>(() => {
-    const saved = { ...beginning, ...read<Partial<Progress>>(`lesson-${id}`) };
+    const saved = { ...beginning, ...read<Partial<Progress>>(id) };
     return steps.includes(saved.step) ? saved : beginning;
   });
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    write(`lesson-${id}`, p);
+    write(id, p);
     if (p.step === "done") markFinished(id);
   }, [id, p]);
 

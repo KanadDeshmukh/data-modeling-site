@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { LESSONS } from "../lessons";
+import { findLesson, nextLesson, stageOf } from "../course";
 import { Bean, type Mood } from "./Bean";
 import { Canvas, type CanvasLink, type CanvasTable } from "./Canvas";
 
@@ -7,7 +7,7 @@ export type Check = { id: string; ok: boolean; title: string; detail: string };
 export type StepView = { mood: Mood; title: string; body: ReactNode; action: ReactNode };
 
 type Props = {
-  lesson: number;
+  lesson: string;
   index: number;
   count: number;
   now: StepView;
@@ -22,22 +22,29 @@ type Props = {
   onSolved?: () => void;
 };
 
-/** The frame every lesson shares: Bean's story, the canvas, and the design tests. */
+/** The bar at the top of a lesson. */
+export function LessonHeader({ lesson, index, count }: { lesson: string; index: number; count: number }) {
+  const { label, title } = findLesson(lesson);
+  return (
+    <header>
+      <a className="home" href="#home">All lessons</a>
+      <h1>
+        {label}<span>: {title}</span>
+      </h1>
+      <div className="progress" role="img" aria-label={`Step ${index + 1} of ${count}`}>
+        {Array.from({ length: count }, (_, i) => (
+          <i key={i} className={i <= index ? "on" : ""} />
+        ))}
+      </div>
+    </header>
+  );
+}
+
+/** The frame every design lesson shares: Bean's story, the canvas, and the design tests. */
 export function Shell({ lesson, index, count, now, message, onBack, canvas, tables, links, checks, onSolved }: Props) {
   return (
     <div className="lesson">
-      <header>
-        <a className="home" href="#home">All lessons</a>
-        <h1>
-          Lesson {lesson}<span>: {LESSONS[lesson - 1].title}</span>
-        </h1>
-        <div className="progress" role="img" aria-label={`Step ${index + 1} of ${count}`}>
-          {Array.from({ length: count }, (_, i) => (
-            <i key={i} className={i <= index ? "on" : ""} />
-          ))}
-        </div>
-      </header>
-
+      <LessonHeader lesson={lesson} index={index} count={count} />
       <main>
         <section className="story">
           <Bean mood={now.mood} />
@@ -84,12 +91,18 @@ export function Shell({ lesson, index, count, now, message, onBack, canvas, tabl
 }
 
 /** Buttons at the end of a lesson. */
-export function Finished({ lesson, onRestart }: { lesson: number; onRestart: () => void }) {
-  const next = LESSONS[lesson];
+export function Finished({ lesson, onRestart }: { lesson: string; onRestart: () => void }) {
+  const next = nextLesson(lesson);
+  const stage = next && stageOf(next.id);
   return (
     <>
+      {stage && stage !== stageOf(lesson) && (
+        <p className="suggest">
+          You finished a whole part! Next I suggest <b>{stage.title}</b>. {stage.why}
+        </p>
+      )}
       {next ? (
-        <a className="go" href={`#lesson-${next.id}`}>Lesson {next.id}: {next.title}</a>
+        <a className="go" href={`#${next.id}`}>{next.label}: {next.title}</a>
       ) : (
         <a className="go" href="#home">See all lessons</a>
       )}

@@ -51,7 +51,7 @@ const QUIZ = [
 ];
 
 export function Lesson4() {
-  const { p, change, message, say, next, back, restart, index, count } = useLesson(4, STEPS, START);
+  const { p, change, message, say, next, back, restart, index, count } = useLesson("lesson-4", STEPS, START);
   const checks =
     p.step === "place"
       ? p.place
@@ -207,14 +207,14 @@ export function Lesson4() {
           </p>
         </>
       ),
-      action: <Finished lesson={4} onRestart={restart} />,
+      action: <Finished lesson="lesson-4" onRestart={restart} />,
     },
   };
 
   const linked = p.step === "guard" || p.step === "done" || (p.step === "place" && solved);
   return (
     <Shell
-      lesson={4}
+      lesson="lesson-4"
       index={index}
       count={count}
       now={steps[p.step]}

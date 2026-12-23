@@ -45,7 +45,7 @@ const COPIES = [
 ];
 
 export function Lesson6() {
-  const { p, change, message, say, next, back, restart, index, count } = useLesson(6, STEPS, START);
+  const { p, change, message, say, next, back, restart, index, count } = useLesson("lesson-6", STEPS, START);
   const checks =
     p.step === "fix"
       ? p.fix
@@ -200,13 +200,13 @@ export function Lesson6() {
           <p>It doesn't mean that a value can never appear twice. What was true back then is a fact of its own.</p>
         </>
       ),
-      action: <Finished lesson={6} onRestart={restart} />,
+      action: <Finished lesson="lesson-6" onRestart={restart} />,
     },
   };
 
   return (
     <Shell
-      lesson={6}
+      lesson="lesson-6"
       index={index}
       count={count}
       now={steps[p.step]}

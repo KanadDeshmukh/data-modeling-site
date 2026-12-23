@@ -24,7 +24,7 @@ const QUIZ = [
 const different = (column: Column) => [...new Set(SHEET.map((r) => r[column]))];
 
 export function Lesson2() {
-  const { p, change, message, say, next, back, restart, index, count } = useLesson(2, STEPS, START);
+  const { p, change, message, say, next, back, restart, index, count } = useLesson("lesson-2", STEPS, START);
   const asking: Column | undefined = p.step === "sort" ? QUEUE[p.sorted] : undefined;
   const placed = p.step === "meet" ? [] : p.step === "sort" ? QUEUE.slice(0, p.sorted) : QUEUE;
 
@@ -145,13 +145,13 @@ export function Lesson2() {
           <p>When you're not sure where a column goes, ask: "What is this a fact about?"</p>
         </>
       ),
-      action: <Finished lesson={2} onRestart={restart} />,
+      action: <Finished lesson="lesson-2" onRestart={restart} />,
     },
   };
 
   return (
     <Shell
-      lesson={2}
+      lesson="lesson-2"
       index={index}
       count={count}
       now={steps[p.step]}

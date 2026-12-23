@@ -40,8 +40,8 @@ export function TableCard({ title, heads, rows, empty, footer, onRemove }: Table
           <table>
             <thead>
               <tr>
-                {heads.map((h) => (
-                  <th key={h.name} scope="col">
+                {heads.map((h, i) => (
+                  <th key={i} scope="col">
                     {h.onMove ? (
                       <button className="column nodrag" onClick={h.onMove} aria-label={h.moveLabel}>
                         {h.name}

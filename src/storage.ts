@@ -17,13 +17,15 @@ export function write(key: string, value: unknown) {
   }
 }
 
-/** Lessons the learner has finished at least once. */
-export function finishedLessons(): number[] {
-  const finished = new Set(read<number[]>("finished") ?? []);
-  if (read<{ step?: string }>("lesson-1")?.step === "done") finished.add(1);
+/** Ids of the lessons the learner has finished at least once, like "lesson-3" or "sql-12". */
+export function finishedLessons(): string[] {
+  // The first version of the site saved plain numbers.
+  const saved = read<(string | number)[]>("finished") ?? [];
+  const finished = new Set(saved.map((id) => (typeof id === "number" ? `lesson-${id}` : id)));
+  if (read<{ step?: string }>("lesson-1")?.step === "done") finished.add("lesson-1");
   return [...finished];
 }
 
-export function markFinished(lesson: number) {
+export function markFinished(lesson: string) {
   write("finished", [...new Set([...finishedLessons(), lesson])]);
 }

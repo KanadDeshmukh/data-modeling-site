@@ -37,7 +37,7 @@ const VISITS = [
 ];
 
 export function Lesson1() {
-  const { p, change, message, say, next, back, restart, index, count } = useLesson(1, STEPS, START);
+  const { p, change, message, say, next, back, restart, index, count } = useLesson("lesson-1", STEPS, START);
   const [hint, setHint] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
 
@@ -309,7 +309,7 @@ export function Lesson1() {
       ),
       action: (
         <>
-          <Finished lesson={1} onRestart={restart} />
+          <Finished lesson="lesson-1" onRestart={restart} />
         </>
       ),
     },
@@ -317,7 +317,7 @@ export function Lesson1() {
 
   return (
     <Shell
-      lesson={1}
+      lesson="lesson-1"
       index={index}
       count={count}
       now={steps[p.step]}
