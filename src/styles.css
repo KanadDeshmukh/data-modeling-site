@@ -28,7 +28,9 @@ mark { background: var(--yellow); color: var(--on-yellow); padding: 1px 6px; bor
 
 .lesson { height: 100%; display: flex; flex-direction: column; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 24px; background: var(--paper); border-bottom: 3px solid var(--ink); }
-h1 { font-size: 20px; font-weight: 600; }
+h1 { font-size: 20px; font-weight: 600; margin-right: auto; }
+a { color: inherit; text-underline-offset: 4px; }
+.home { padding: 8px 0; }
 .progress { display: flex; gap: 7px; flex: none; }
 .progress i { width: 14px; height: 14px; border: 2.5px solid var(--ink); border-radius: 50%; }
 .progress .on { background: var(--yellow); }
@@ -61,16 +63,37 @@ textarea { width: 100%; padding: 10px 12px; background: var(--paper); border: 2.
 .go, .quiet, .choices button { min-height: 46px; padding: 9px 18px; border: 3px solid var(--ink); border-radius: var(--wobbly); font-weight: 500; background: var(--paper); transition: transform 0.12s; }
 .go { background: var(--yellow); color: var(--on-yellow); }
 .go:disabled, .quiet:disabled { background: transparent; color: var(--soft); border-color: var(--line); }
-.go:not(:disabled):hover, .quiet:not(:disabled):hover, .choices button:hover { transform: rotate(-1.2deg) scale(1.02); }
+.go:not(:disabled):hover, .chips button:hover, .quiet:not(:disabled):hover, .choices button:hover { transform: rotate(-1.2deg) scale(1.02); }
 .go:not(:disabled):active, .quiet:not(:disabled):active { transform: translateY(2px); }
 .back { min-height: 44px; padding: 8px 10px; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; }
+a.go { display: inline-block; text-decoration: none; }
 .choices { display: grid; gap: 10px; }
-.choices button { text-align: left; }
+.choices button { text-align: left; text-wrap: balance; }
 .choices [aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+.reply:empty { display: none; }
+.bubble ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+summary { cursor: pointer; font-weight: 500; padding: 6px 0; }
+
+/* Lesson 7's tools */
+.tool { display: grid; gap: 9px; padding-top: 14px; border-top: 2px dashed var(--line); }
+.tool label:first-child { font-weight: 600; }
+.row { display: flex; gap: 10px; }
+.row input { flex: 1; width: 100%; }
+input, select { min-height: 46px; padding: 8px 12px; font: inherit; color: inherit; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 10px; }
+.sentence { display: grid; gap: 7px; justify-items: start; }
+.sentence select { width: 100%; }
+.sentence label:first-child { font-weight: 400; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { min-height: 44px; padding: 7px 13px; border: 2.5px solid var(--ink); border-radius: var(--wobbly); background: var(--paper); }
+.chips [aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.chips .target { background: var(--yellow); color: var(--on-yellow); }
 
 /* Tables */
 .card { width: max-content; max-width: 100%; background: var(--paper); border: 3px solid var(--ink); border-radius: var(--wobbly); overflow: hidden; }
 .card h3 { padding: 9px 16px; font-size: 18px; font-weight: 600; border-bottom: 3px solid var(--ink); }
+.card h3 { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.remove { width: 40px; height: 40px; margin: -9px -14px -9px 0; border: 0; background: none; font-size: 24px; line-height: 1; }
 .card-empty { width: 300px; border-style: dashed; }
 .card-empty h3 { border-bottom-style: dashed; }
 .empty { padding: 34px 26px; font: 22px/1.25 var(--hand); text-align: center; }
@@ -96,8 +119,39 @@ td.marked { background: var(--yellow); color: var(--on-yellow); font-weight: 500
 .checks .ok svg { stroke: var(--on-yellow); }
 .checks .ok circle { fill: var(--yellow); }
 
+/* Home page */
+.page { background: var(--paper); min-height: 100%; }
+.hero { background: var(--yellow); color: var(--on-yellow); border-bottom: 3px solid var(--ink); padding: clamp(36px, 7vw, 88px) max(20px, calc(50vw - 540px)); display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+.hero h1 { font-size: clamp(36px, 5.4vw, 60px); line-height: 1.04; text-wrap: balance; }
+.hero p { font-size: 20px; margin: 18px 0 24px; max-width: 32em; }
+.hero .small { font-size: 16px; margin: 14px 0 0; }
+.hero .go { background: var(--on-yellow); color: #fff; border-color: var(--on-yellow); font-size: 20px; padding: 13px 26px; }
+.hero .bean { width: 100%; max-width: 360px; margin: 0; justify-self: center; }
+.hero .cup { fill: #fff; }
+.band { padding: 44px max(20px, calc(50vw - 540px)) 0; }
+.band h2 { font-size: 28px; font-weight: 600; margin-bottom: 16px; }
+.lessons, .later { list-style: none; margin: 0; padding: 0; }
+.lessons { border-top: 3px solid var(--ink); }
+.lessons a { display: flex; align-items: center; gap: 18px; padding: 14px 10px; border-bottom: 2px solid var(--line); text-decoration: none; }
+.lessons a:hover { background: var(--desk); }
+.lessons b, .later b { display: block; font-size: 19px; }
+.lessons .hand { flex: none; margin-left: auto; font-size: 24px; white-space: nowrap; }
+.number { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border: 3px solid var(--ink); border-radius: var(--wobbly); font-size: 21px; font-weight: 600; }
+.number.on { background: var(--yellow); color: var(--on-yellow); }
+.later { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+.later li { padding: 18px 20px; border: 3px dashed var(--line); border-radius: var(--wobbly); }
+dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 20px 44px; }
+dt { font-weight: 600; font-size: 19px; }
+dd { margin: 2px 0 0; }
+footer { padding: 48px max(20px, calc(50vw - 540px)) 40px; color: var(--soft); font-size: 15px; }
+@media (max-width: 720px) {
+  .hero { grid-template-columns: 1fr; gap: 24px; }
+  .hero .bean { max-width: 190px; order: -1; justify-self: start; }
+}
+
 /* React Flow */
 .react-flow { --xy-background-color: var(--desk); --xy-background-pattern-dots-color-default: var(--line); --xy-edge-stroke: var(--ink); --xy-edge-stroke-width: 3; }
+.arrow .tip { fill: var(--ink); }
 .react-flow__handle { opacity: 0; }
 .react-flow__node { cursor: grab; }
 .react-flow__edge-text { fill: var(--ink); font: 19px var(--hand); }
@@ -112,16 +166,16 @@ td.marked { background: var(--yellow); color: var(--on-yellow); font-weight: 500
 @media (max-width: 1020px) {
   .lesson, html, body, #root { height: auto; }
   header { padding: 12px 16px; position: sticky; top: 0; z-index: 5; }
-  h1 { font-size: 17px; }
+  .lesson h1 { font-size: 17px; }
   .progress { gap: 5px; }
   .progress i { width: 11px; height: 11px; border-width: 2px; }
   main { display: block; }
   .story { border-right: 0; border-bottom: 3px solid var(--ink); padding: 14px 16px 18px; }
   .bean { width: 84px; }
   .stack { padding: 18px 16px; display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
-  .stack-note { width: 100%; font-size: 21px; }
+  .stack-note { width: 100%; font-size: 21px; list-style: none; margin: 0; padding: 0; }
   /* Keep the results in sight while the learner taps columns further up. */
-  .checks { position: sticky; bottom: 0; z-index: 4; padding: 12px 16px; }
+  .checks { position: sticky; bottom: 0; z-index: 4; padding: 12px 16px; max-height: 40vh; overflow-y: auto; }
   .checks h2 { display: none; }
   .checks ul { grid-template-columns: 1fr; gap: 7px; }
   .checks li { font-size: 14.5px; align-items: center; }
@@ -130,6 +184,8 @@ td.marked { background: var(--yellow); color: var(--on-yellow); font-weight: 500
   .small-only { display: block; width: 100%; margin-top: 12px; }
 }
 @media (max-width: 520px) {
+  .lesson h1 span { display: none; }
+  header { gap: 12px; }
   td, th { padding-inline: 6px; }
   .card table { font-size: 14px; }
   .column { padding-inline: 5px; margin: 0 -3px; gap: 3px; }

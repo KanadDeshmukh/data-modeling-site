@@ -1,6 +1,6 @@
 # Data modeling site
 
-A website that teaches data modeling by letting people fix messy tables. Lesson 1 is ready.
+A website that teaches data modeling by letting people fix messy tables. Level 1, with seven lessons, is ready.
 
 ## Run it on your computer
 
@@ -17,11 +17,13 @@ Then open the address it prints. The page updates by itself when you save a file
 
 | File | What it does |
 | --- | --- |
-| `src/lesson1/data.ts` | The coffee shop's orders. The easiest file to change first. |
-| `src/lesson1/design.ts` | The rules that test the learner's design. No screen code. |
-| `src/lesson1/design.test.ts` | Checks that those rules are right. |
-| `src/lesson1/Lesson1.tsx` | The steps of the lesson and what Bean says. |
-| `src/components/` | Pieces other lessons can reuse: Bean, a table card, the canvas. |
+| `src/lessons.ts` | Lesson titles and the word list. The easiest file to change first. |
+| `src/lesson1/` to `src/lesson7/` | One folder per lesson. `Lesson1.tsx` has the steps and what Bean says. |
+| `src/lesson1/design.ts`, `src/lesson7/library.ts` | The rules that test a learner's design. No screen code. |
+| Files ending in `.test.ts` | Checks that those rules are right. |
+| `src/pages/Home.tsx` | The home page. |
+| `src/components/` | Pieces every lesson shares: Bean, a table card, the canvas, the page frame. |
+| `src/storage.ts` | Remembers progress in the learner's browser. |
 | `src/styles.css` | Colors, fonts and layout. |
 
 ## Other commands

@@ -18,13 +18,20 @@ export type TableView = {
   /** Shown instead of rows while the table is still empty. */
   empty?: ReactNode;
   footer?: string;
+  /** Shows a button that removes the whole table. */
+  onRemove?: () => void;
 };
 
 /** One database table, drawn as a card. Used on the canvas and in the phone layout. */
-export function TableCard({ title, heads, rows, empty, footer }: TableView) {
+export function TableCard({ title, heads, rows, empty, footer, onRemove }: TableView) {
   return (
     <section className={`card ${empty ? "card-empty" : ""}`} aria-label={`${title} table`}>
-      <h3>{title}</h3>
+      <h3>
+        {title}
+        {onRemove && (
+          <button className="remove nodrag" onClick={onRemove} aria-label={`Remove the ${title} table`}>×</button>
+        )}
+      </h3>
       {empty ? (
         <div className="empty">{empty}</div>
       ) : (

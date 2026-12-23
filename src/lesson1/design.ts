@@ -1,4 +1,5 @@
 // The rules of lesson 1, with no screen code, so they are easy to read and test.
+import type { Check } from "../components/Shell";
 import { COLUMNS, PRIYA, type Column, type Order } from "./data";
 
 export type SplitRow = { id: number; values: string[] };
@@ -43,8 +44,6 @@ export function rowsToEdit(orders: Order[], split: Split, column: Column, person
   if (!split.moved.includes(column)) return theirs.length;
   return new Set(theirs.map((o) => split.link.get(o.no))).size;
 }
-
-export type Check = { id: string; ok: boolean; title: string; detail: string };
 
 const rows = (n: number) => (n === 1 ? "1 row" : `${n} rows`);
 

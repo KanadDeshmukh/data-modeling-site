@@ -1,0 +1,99 @@
+import type { ReactNode } from "react";
+import { LESSONS } from "../lessons";
+import { Bean, type Mood } from "./Bean";
+import { Canvas, type CanvasLink, type CanvasTable } from "./Canvas";
+
+export type Check = { id: string; ok: boolean; title: string; detail: string };
+export type StepView = { mood: Mood; title: string; body: ReactNode; action: ReactNode };
+
+type Props = {
+  lesson: number;
+  index: number;
+  count: number;
+  now: StepView;
+  message?: string;
+  onBack: () => void;
+  /** Change this to start the canvas afresh with a new set of tables. */
+  canvas: string;
+  tables: CanvasTable[];
+  links?: CanvasLink[];
+  checks?: Check[];
+  /** Small screens repeat the "next" button under the results once every check passes. */
+  onSolved?: () => void;
+};
+
+/** The frame every lesson shares: Bean's story, the canvas, and the design tests. */
+export function Shell({ lesson, index, count, now, message, onBack, canvas, tables, links, checks, onSolved }: Props) {
+  return (
+    <div className="lesson">
+      <header>
+        <a className="home" href="#home">All lessons</a>
+        <h1>
+          Lesson {lesson}<span>: {LESSONS[lesson - 1].title}</span>
+        </h1>
+        <div className="progress" role="img" aria-label={`Step ${index + 1} of ${count}`}>
+          {Array.from({ length: count }, (_, i) => (
+            <i key={i} className={i <= index ? "on" : ""} />
+          ))}
+        </div>
+      </header>
+
+      <main>
+        <section className="story">
+          <Bean mood={now.mood} />
+          <div className="bubble">
+            <h2>{now.title}</h2>
+            {now.body}
+          </div>
+          <p className="message" aria-live="polite">{message}</p>
+          <div className="actions">
+            {now.action}
+            {index > 0 && index < count - 1 && <button className="back" onClick={onBack}>Back</button>}
+          </div>
+        </section>
+
+        <section className="canvas" aria-label="Canvas">
+          <Canvas key={canvas} tables={tables} links={links} />
+        </section>
+
+        {checks && (
+          <section className="checks" aria-label="Testing your design">
+            <h2>Testing your design</h2>
+            <ul aria-live="polite">
+              {checks.map((c) => (
+                <li key={c.id} className={c.ok ? "ok" : ""}>
+                  <svg viewBox="0 0 24 24" role="img" aria-label={c.ok ? "Works" : "Problem"}>
+                    <circle cx="12" cy="12" r="10.5" />
+                    <path d={c.ok ? "M7 12.5l3.5 3.5L17 8.5" : "M8.5 8.5l7 7M15.5 8.5l-7 7"} />
+                  </svg>
+                  <span>
+                    <b>{c.title}</b>
+                    {c.detail}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {onSolved && checks.every((c) => c.ok) && (
+              <button className="go small-only" onClick={onSolved}>Next</button>
+            )}
+          </section>
+        )}
+      </main>
+    </div>
+  );
+}
+
+/** Buttons at the end of a lesson. */
+export function Finished({ lesson, onRestart }: { lesson: number; onRestart: () => void }) {
+  const next = LESSONS[lesson];
+  return (
+    <>
+      {next ? (
+        <a className="go" href={`#lesson-${next.id}`}>Lesson {next.id}: {next.title}</a>
+      ) : (
+        <a className="go" href="#home">See all lessons</a>
+      )}
+      <button className="quiet" onClick={onRestart}>Start again</button>
+    </>
+  );
+}

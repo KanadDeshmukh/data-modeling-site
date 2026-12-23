@@ -1,15 +1,16 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { Bean, type Mood } from "../components/Bean";
-import { Canvas, type CanvasTable } from "../components/Canvas";
+import { useState } from "react";
+import type { CanvasTable } from "../components/Canvas";
+import { Choices } from "../components/Choices";
+import { Finished, Shell, type StepView } from "../components/Shell";
 import type { Cell } from "../components/TableCard";
+import { useLesson } from "../useLesson";
 import { NEWEST_PHONE, NEW_PHONE, OLD_PHONE, ORDERS, PRIYA, type Column } from "./data";
 import { checkDesign, splitSheet } from "./design";
 
 const STEPS = ["meet", "update", "result", "split", "payoff", "quiz", "done"] as const;
 type Step = (typeof STEPS)[number];
 
-type Progress = {
-  step: Step;
+type Answers = {
   /** Orders where the learner changed Priya's number. */
   updated: number[];
   moved: Column[];
@@ -18,20 +19,8 @@ type Progress = {
   words: string;
 };
 
-const START: Progress = { step: "meet", updated: [], moved: [], secondChange: false, quiz: null, words: "" };
-const SAVE_KEY = "data-modeling:lesson-1";
+const START: Answers = { updated: [], moved: [], secondChange: false, quiz: null, words: "" };
 
-// Saving can fail, for example in a private window. The lesson still works without it.
-function load(): Progress {
-  try {
-    const saved = { ...START, ...JSON.parse(localStorage.getItem(SAVE_KEY) ?? "{}") } as Progress;
-    return STEPS.includes(saved.step) ? saved : START;
-  } catch {
-    return START;
-  }
-}
-
-const HEADING: Record<Column, string> = { customer: "customer", phone: "phone", drink: "drink", price: "price" };
 const priyasOrders = ORDERS.filter((o) => o.customer === PRIYA).map((o) => o.no);
 
 const QUIZ = [
@@ -48,33 +37,9 @@ const VISITS = [
 ];
 
 export function Lesson1() {
-  const [p, setP] = useState(load);
-  const [message, setMessage] = useState("");
+  const { p, change, message, say, next, back, restart, index, count } = useLesson(1, STEPS, START);
   const [hint, setHint] = useState(false);
   const [showAnswer, setShowAnswer] = useState(false);
-  const change = (next: Partial<Progress>) => setP((old) => ({ ...old, ...next }));
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(p));
-    } catch {
-      /* progress just won't be remembered */
-    }
-  }, [p]);
-
-  const go = (step: Step) => {
-    setMessage("");
-    setHint(false);
-    change({ step });
-    window.scrollTo({ top: 0 });
-  };
-  const next = () => go(STEPS[STEPS.indexOf(p.step) + 1]);
-  const back = () => go(STEPS[STEPS.indexOf(p.step) - 1]);
-  const restart = () => {
-    setMessage("");
-    setShowAnswer(false);
-    setP(START);
-  };
 
   // ---------- What the tables show ----------
 
@@ -98,8 +63,8 @@ export function Lesson1() {
         marked: p.updated.includes(no),
         label: `${customer}'s phone in order ${no}: ${phone}. Change it`,
         onPress: () => {
-          if (customer !== PRIYA) return setMessage(`That's ${customer}'s number. We only want Priya's.`);
-          setMessage("");
+          if (customer !== PRIYA) return say(`That's ${customer}'s number. We only want Priya's.`);
+          say("");
           const has = p.updated.includes(no);
           change({ updated: has ? p.updated.filter((n) => n !== no) : [...p.updated, no] });
         },
@@ -135,9 +100,9 @@ export function Lesson1() {
       change({ moved: p.moved.includes(c) ? p.moved.filter((m) => m !== c) : [...p.moved, c] });
     const linked = split.moved.length > 0;
     const head = (c: Column, target: string) => ({
-      name: HEADING[c],
+      name: c,
       onMove: choosing ? () => toggle(c) : undefined,
-      moveLabel: `Move ${HEADING[c]} to ${target}`,
+      moveLabel: `Move ${c} to ${target}`,
     });
 
     const customers: CanvasTable = {
@@ -213,9 +178,8 @@ export function Lesson1() {
 
   const found = p.updated.length;
   const total = priyasOrders.length;
-  const picked = QUIZ.find((q) => q.id === p.quiz);
 
-  const steps: Record<Step, { mood: Mood; title: string; body: ReactNode; action: ReactNode }> = {
+  const steps: Record<Step, StepView> = {
     meet: {
       mood: "happy",
       title: "One big sheet",
@@ -311,19 +275,12 @@ export function Lesson1() {
       action: <button className="go" onClick={next} disabled={!p.secondChange}>Next</button>,
     },
     quiz: {
-      mood: picked ? (picked.id === "phone" ? "proud" : "worried") : "happy",
+      mood: p.quiz ? (p.quiz === "phone" ? "proud" : "worried") : "happy",
       title: "Can you spot it somewhere else?",
       body: (
         <>
           <p>My friend is a vet, and this is their sheet. Which of these columns could cause the same trouble?</p>
-          <div className="choices">
-            {QUIZ.map((q) => (
-              <button key={q.id} aria-pressed={p.quiz === q.id} onClick={() => change({ quiz: q.id })}>
-                {q.text}
-              </button>
-            ))}
-          </div>
-          <p aria-live="polite">{picked?.reply}</p>
+          <Choices options={QUIZ} picked={p.quiz} onPick={(quiz) => change({ quiz })} />
         </>
       ),
       action: <button className="go" onClick={next} disabled={p.quiz !== "phone"}>Finish the lesson</button>,
@@ -339,6 +296,9 @@ export function Lesson1() {
           </p>
           <label htmlFor="words">In your own words, why was the first sheet a problem?</label>
           <textarea id="words" rows={3} value={p.words} onChange={(e) => change({ words: e.target.value })} />
+          <button className="quiet" onClick={() => setShowAnswer(true)} disabled={showAnswer || !p.words.trim()}>
+            Compare with Bean's answer
+          </button>
           {showAnswer && (
             <p className="hint">
               Mine would be: "Priya's number was copied into every order, so I had to change every copy. If I missed one,
@@ -349,72 +309,25 @@ export function Lesson1() {
       ),
       action: (
         <>
-          <button className="go" onClick={() => setShowAnswer(true)} disabled={showAnswer || !p.words.trim()}>
-            Compare with Bean's answer
-          </button>
-          <button className="quiet" onClick={restart}>Start again</button>
+          <Finished lesson={1} onRestart={restart} />
         </>
       ),
     },
   };
 
-  const now = steps[p.step];
-  const index = STEPS.indexOf(p.step);
-
   return (
-    <div className="lesson">
-      <header>
-        <h1>Lesson 1: One big sheet</h1>
-        <div className="progress" role="img" aria-label={`Step ${index + 1} of ${STEPS.length}`}>
-          {STEPS.map((s, i) => (
-            <i key={s} className={i <= index ? "on" : ""} />
-          ))}
-        </div>
-      </header>
-
-      <main>
-        <section className="story">
-          <Bean mood={now.mood} />
-          <div className="bubble">
-            <h2>{now.title}</h2>
-            {now.body}
-          </div>
-          <p className="message" aria-live="polite">{message}</p>
-          <div className="actions">
-            {now.action}
-            {index > 0 && p.step !== "done" && <button className="back" onClick={back}>Back</button>}
-          </div>
-        </section>
-
-        <section className="canvas" aria-label="Canvas">
-          <Canvas
-            key={inSheet ? "sheet" : p.step === "quiz" ? "quiz" : "split"}
-            tables={tables}
-            link={showLink ? { from: "customers", to: "orders", label: "linked by id" } : undefined}
-          />
-        </section>
-
-        {p.step === "split" && (
-          <section className="checks" aria-label="Testing your design">
-            <h2>Testing your design</h2>
-            <ul aria-live="polite">
-              {checks.map((c) => (
-                <li key={c.id} className={c.ok ? "ok" : ""}>
-                  <svg viewBox="0 0 24 24" role="img" aria-label={c.ok ? "Works" : "Problem"}>
-                    <circle cx="12" cy="12" r="10.5" />
-                    <path d={c.ok ? "M7 12.5l3.5 3.5L17 8.5" : "M8.5 8.5l7 7M15.5 8.5l-7 7"} />
-                  </svg>
-                  <span>
-                    <b>{c.title}</b>
-                    {c.detail}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            {solved && <button className="go small-only" onClick={next}>Try it out</button>}
-          </section>
-        )}
-      </main>
-    </div>
+    <Shell
+      lesson={1}
+      index={index}
+      count={count}
+      now={steps[p.step]}
+      message={message}
+      onBack={back}
+      canvas={inSheet ? "sheet" : p.step === "quiz" ? "quiz" : "split"}
+      tables={tables}
+      links={showLink ? [{ from: "customers", to: "orders", label: "linked by id" }] : []}
+      checks={p.step === "split" ? checks : undefined}
+      onSolved={next}
+    />
   );
 }
