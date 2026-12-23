@@ -34,4 +34,4 @@ Then open the address it prints. The page updates by itself when you save a file
 
 ## Putting it online
 
-GitHub tests and builds every change to `main`. Once the repository is public and Pages is set to "GitHub Actions" (Settings, then Pages), each change also goes online by itself.
+The site is at <https://kanaddeshmukh.github.io/data-modeling-site/>. GitHub tests, builds and publishes every change to `main` by itself. You can also publish by hand: open the Actions tab, pick Site, then Run workflow.
