@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Bean } from "../components/Bean";
+import { Drawing } from "../components/Drawing";
+import { Scene } from "../components/Scene";
 import { ALL_LESSONS, COURSE, findLesson, nextLesson, stageOf, WORDS } from "../course";
 import { CHAPTERS, minutes } from "../reading/chapters";
 import { finishedLessons, lastLesson, read } from "../storage";
@@ -53,7 +55,7 @@ export function Home() {
             )}
           </p>
         </div>
-        <Bean mood="happy" />
+        <Scene />
       </section>
 
       <section className="band" aria-labelledby="path">
@@ -62,15 +64,30 @@ export function Home() {
           {done ? `You've finished ${done} of ${ALL_LESSONS.length} lessons. ` : `${ALL_LESSONS.length} short lessons, easy ones first. `}
           I suggest this order, but you can start anywhere.
         </p>
-        <p className="lead">
-          Like reading first? <a href="#read">Read it like a book</a>. Looking for something?{" "}
-          <a href="#sql">All of SQL on one page</a>
-        </p>
-        {wordsMet().length > 0 && (
-          <p className="lead">
-            Got two minutes? <a href="#practice">Practice words you've learned</a>
-          </p>
-        )}
+        <ul className="doors">
+          <li>
+            <a href="#read">
+              <Drawing of="book" />
+              <span><b>Read it like a book</b>{CHAPTERS.length} short chapters</span>
+            </a>
+          </li>
+          <li>
+            <a href="#sql">
+              <Drawing of="code" />
+              <span><b>All of SQL on one page</b>Search it, copy it, try it</span>
+            </a>
+          </li>
+          <li>
+            <a href={wordsMet().length > 0 ? "#practice" : "#playground"}>
+              <Drawing of={wordsMet().length > 0 ? "cards" : "sql-a"} />
+              {wordsMet().length > 0 ? (
+                <span><b>Practice your words</b>Two minutes, five questions</span>
+              ) : (
+                <span><b>SQL playground</b>Write anything, break nothing</span>
+              )}
+            </a>
+          </li>
+        </ul>
         <div className="chips" role="group" aria-label="Which lessons to show">
           {(Object.keys(FILTERS) as Filter[]).map((f) => (
             <button key={f} aria-pressed={f === filter} onClick={() => setFilter(f)}>{FILTERS[f]}</button>
@@ -78,21 +95,24 @@ export function Home() {
         </div>
 
         <ol className="stages">
-          {COURSE.map((stage, i) => {
+          {COURSE.map((stage) => {
             if (filter !== "all" && stage.kind !== filter) return null;
             const chapter = CHAPTERS.find((c) => c.stage === stage.id)!;
             const count = stage.lessons.filter(isDone).length;
             return (
-              <li key={stage.id}>
+              <li key={stage.id} className={stage === stageNow ? "now" : ""}>
                 <details open={stage === stageNow}>
                   <summary>
-                    <span className={count === stage.lessons.length ? "number on" : "number"}>{i + 1}</span>
+                    <Drawing of={stage.id} />
                     <span>
                       <b>{stage.title}</b>
                       {stage.about}
                     </span>
                     <span className="hand">{stage === stageNow ? "you're here" : count === stage.lessons.length ? "done!" : ""}</span>
-                    <span className="count">{count} of {stage.lessons.length}</span>
+                    <span className="count">
+                      {count} of {stage.lessons.length}
+                      <progress value={count} max={stage.lessons.length} aria-hidden="true" />
+                    </span>
                   </summary>
                   <p className="why">{stage.why}</p>
                   <p className="chapter">
@@ -119,7 +139,7 @@ export function Home() {
         </ol>
       </section>
 
-      <section className="band" id="words" aria-labelledby="words-title">
+      <section className="band words" id="words" aria-labelledby="words-title">
         <h2 id="words-title">Word list</h2>
         <dl>
           {WORDS.map((w) => (
@@ -133,10 +153,13 @@ export function Home() {
         </dl>
       </section>
       <footer>
+        <Bean mood="proud" />
+        <p>
         Every person, order and phone number here is made up. <a href="#progress">Your progress</a> and your SQL stay in this
         browser. The SQL lessons use SQLite, and other databases differ in small ways. Found a mistake, or got stuck?{" "}
         <a href="https://github.com/KanadDeshmukh/data-modeling-site/issues/new">Tell us on GitHub</a> (needs a GitHub
         account).
+        </p>
       </footer>
     </div>
   );

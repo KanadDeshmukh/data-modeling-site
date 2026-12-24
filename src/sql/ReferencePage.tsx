@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Drawing } from "../components/Drawing";
 import { findLesson } from "../course";
 import { DIALECTS, REFERENCE } from "./reference";
 
@@ -17,16 +18,19 @@ export function ReferencePage() {
   return (
     <div className="page">
       <div className="reference">
-        <nav>
-          <a href="#home">All lessons</a>
-          <a href="#read">All chapters</a>
-        </nav>
-        <h1>All of SQL on one page</h1>
-        <p className="intro">
-          Find what you want to do, copy the pattern, or open it and change it. Want to start from nothing?{" "}
-          <a href="#playground">Open the playground</a>
-        </p>
-        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search, for example: join" aria-label="Search all of SQL" />
+        <div className="top">
+          <nav>
+            <a href="#home">All lessons</a>
+            <a href="#read">All chapters</a>
+          </nav>
+          <Drawing of="code" />
+          <h1>All of SQL on one page</h1>
+          <p className="intro">
+            Find what you want to do, copy the pattern, or open it and change it. Want to start from nothing?{" "}
+            <a href="#playground">Open the playground</a>
+          </p>
+          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search, for example: join" aria-label="Search all of SQL" />
+        </div>
 
         <div aria-live="polite">
           {groups.length === 0 && <p className="hand none">Nothing here for "{search}". Try a shorter word.</p>}

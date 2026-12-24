@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { findLesson, nextLesson, stageOf } from "../course";
 import { CHAPTERS } from "../reading/chapters";
 import { Bean, type Mood } from "./Bean";
+import { Confetti } from "./Confetti";
 import { Canvas, type CanvasLink, type CanvasTable } from "./Canvas";
 
 export type Check = { id: string; ok: boolean; title: string; detail: string; /** Nothing to test yet. */ waiting?: boolean };
@@ -98,6 +99,7 @@ export function Finished({ lesson, onRestart }: { lesson: string; onRestart: () 
   const chapter = CHAPTERS.find((c) => c.stage === stageOf(lesson).id)!;
   return (
     <>
+      <Confetti />
       {stage && stage !== stageOf(lesson) && (
         <p className="suggest">
           You finished a whole part! Next I suggest <b>{stage.title}</b>. {stage.why}

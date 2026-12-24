@@ -1,3 +1,4 @@
+import { Drawing } from "../components/Drawing";
 import { Rich } from "../components/Rich";
 import { TableCard } from "../components/TableCard";
 import { COURSE } from "../course";
@@ -30,13 +31,16 @@ export function ReadingPage({ chapter }: { chapter: Chapter }) {
   return (
     <div className="page">
       <article className="reading">
-        <nav>
-          <a href="#read">All chapters</a>
-          <a href="#home">All lessons</a>
-        </nav>
-        <p className="count">Chapter {at + 1} of {CHAPTERS.length}, about {minutes(chapter)} minutes</p>
-        <h1>{chapter.title}</h1>
-        <p className="intro">{chapter.intro}</p>
+        <div className="top">
+          <nav>
+            <a href="#read">All chapters</a>
+            <a href="#home">All lessons</a>
+          </nav>
+          <Drawing of={chapter.stage} />
+          <p className="count">Chapter {at + 1} of {CHAPTERS.length}, about {minutes(chapter)} minutes</p>
+          <h1>{chapter.title}</h1>
+          <p className="intro">{chapter.intro}</p>
+        </div>
 
         {chapter.sections.map((s) => (
           <section key={s.heading}>
@@ -70,19 +74,22 @@ export function ContentsPage() {
   return (
     <div className="page">
       <div className="reading">
-        <nav>
-          <a href="#home">All lessons</a>
-        </nav>
-        <h1>Read it like a book</h1>
-        <p className="intro">
-          {CHAPTERS.length} short chapters in plain language, about {CHAPTERS.reduce((sum, c) => sum + minutes(c), 0)} minutes in all.
-          Read one before its lessons, after them, or straight through.
-        </p>
+        <div className="top">
+          <nav>
+            <a href="#home">All lessons</a>
+          </nav>
+          <Drawing of="book" />
+          <h1>Read it like a book</h1>
+          <p className="intro">
+            {CHAPTERS.length} short chapters in plain language, about {CHAPTERS.reduce((sum, c) => sum + minutes(c), 0)} minutes in all.
+            Read one before its lessons, after them, or straight through.
+          </p>
+        </div>
         <ol className="lessons">
-          {CHAPTERS.map((c, i) => (
+          {CHAPTERS.map((c) => (
             <li key={c.id}>
               <a href={`#${c.id}`}>
-                <span className="number">{i + 1}</span>
+                <Drawing of={c.stage} />
                 <span>
                   <b>{c.title}</b>
                   {COURSE.find((s) => s.id === c.stage)!.title}
